@@ -16,8 +16,8 @@ its own repository. Link to them here rather than copying their requirements.
    and confirm the three expected roots and Source Control state. Opening it does
    not itself implement, publish or change the addons.
 2. Read this handoff and checklist, then the
-   [project processes](../InventoryCompanion_DEV/Project/Processes/README.md),
-   [feature process](../InventoryCompanion_DEV/Project/Processes/FeatureDevelopment.md)
+   [project processes](../InventoryCompanion/Project/Processes/README.md),
+   [feature process](../InventoryCompanion/Project/Processes/FeatureDevelopment.md)
    and each affected project's applicable instructions. Recheck Git status and
    the actual workspace before acting; this is a dated snapshot.
 3. Continue the Debug Panel implementation planning for LibTimsUtilities using
@@ -32,7 +32,7 @@ its own repository. Link to them here rather than copying their requirements.
 Tim wants a separately published reusable ESO library containing **both** the
 actual generic utilities and a Debug Panel, with InventoryCompanion (IC) and
 AutoNomNom as real consumers. He chose the name `LibTimsUtilities`.
-The original copied [IC Utils.lua](../InventoryCompanion_DEV/Core/Utils.lua)
+The original copied [IC Utils.lua](../InventoryCompanion/Core/Utils.lua)
 is intentionally portable by changing its single namespace-binding line;
 all consuming addons have `accountWide.debugEnabled`. A comment-only header
 was added to protect this contract. The future library instance binding replaces
@@ -70,7 +70,7 @@ gates.
 
 ### Project and Git state at handoff
 
-- **IC:** `InventoryCompanion_DEV`, checked-out branch `feature/debug-panel`,
+- **IC:** `InventoryCompanion`, checked-out branch `feature/debug-panel`,
   HEAD `3594eec8` (`Checkpoint TTC integration and pause acceptance for Debug
   Panel`). The `feature/ttc-integration` ref also points to this commit; the
   checkpoint descends from `main` at `d18f7faa`. Tim reports this work is on a
@@ -94,9 +94,9 @@ gates.
 
 ### IC Debug Panel and review state
 
-The [IC spec](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>),
-its [adapter plan](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/002 DebugPanel - Implementation Plan.md>)
-and [wash-up](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/003 DebugPanel - Post-Implementation Wash-Up.md>)
+The [IC spec](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>),
+its [adapter plan](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/002 DebugPanel - Implementation Plan.md>)
+and [wash-up](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/003 DebugPanel - Post-Implementation Wash-Up.md>)
 are the authoritative feature documents. Tim confirms the settled Debug Panel
 specification was reviewed and passed. The recorded R1 review is complete:
 DP1 raw recovery ordering, DP2 `/ictransferstatus` and DP3 diagnostic output
@@ -107,7 +107,7 @@ multi-consumer isolation amendment as pending review/approval; reconcile that
 record before treating R2 as approved. The adapter plan is at implementation
 planning, but its independent plan review/approval and separate GO-to-code gate
 remain distinct.
-The [implementation-plan template](../InventoryCompanion_DEV/Project/Processes/Templates/ImplementationPlan.md)
+The [implementation-plan template](../InventoryCompanion/Project/Processes/Templates/ImplementationPlan.md)
 records this no-routine-re-review rule.
 
 Settled IC behavior includes a movable debug panel with four uses: guided
@@ -135,13 +135,13 @@ implementation, full compatibility, UAT or real SavedVariables migration.
 ### TTC and release boundaries
 
 TTC is checkpointed but not accepted. The
-[TTC wash-up](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/TTCIntegration/003 TTCIntegration - Post-Implementation Wash-Up.md>)
+[TTC wash-up](<../InventoryCompanion/Project/DevDocs/Work In Progress/TTCIntegration/003 TTCIntegration - Post-Implementation Wash-Up.md>)
 retains W9 (guided Craft Bag withdrawal detection/instructions) and W10
 (diagnostic warning-count failure); do not quietly fix or mark them passed as
 part of the library scaffold. A real older-schema SavedVariables migration test
 remains an IC release requirement.
 
-IC's existing [release process](../InventoryCompanion_DEV/Project/Processes/Release.md)
+IC's existing [release process](../InventoryCompanion/Project/Processes/Release.md)
 has separate discussion, UAT, staging and publication gates. The library must
 be independently versioned and published before any consumer release requires
 it. AutoNomNom needs its own approved release/baseline process. No release is
@@ -201,8 +201,8 @@ tests. Use Lua 5.1 (`lupa.lua51`) for ESO offline tests.
 - [x] Create the [library specification](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/SharedUtilities/001 SharedUtilities - Specification.md>),
   [plan](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/SharedUtilities/002 SharedUtilities - Implementation Plan.md>)
   and [wash-up](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/SharedUtilities/003 SharedUtilities - Post-Implementation Wash-Up.md>).
-- [x] Amend the [IC spec](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>)
-  and [IC plan](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/002 DebugPanel - Implementation Plan.md>)
+- [x] Amend the [IC spec](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>)
+  and [IC plan](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/002 DebugPanel - Implementation Plan.md>)
   for shared-library ownership and dependencies.
 - [x] Preserve the completed IC R1 review; explicitly reopen only R2 library
   ownership/dependency/isolation requirements.
@@ -249,11 +249,11 @@ tests. Use Lua 5.1 (`lupa.lua51`) for ESO offline tests.
   snapshots/recovery. Prove raw interrupted recovery precedes normal preparation.
 - [ ] Preserve DEV/release identities and saved globals without a runtime DEV flag
   or another casual schema bump.
-- [ ] Verify the [IC AC1-AC11 and R2 requirements](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>),
+- [ ] Verify the [IC AC1-AC11 and R2 requirements](<../InventoryCompanion/Project/DevDocs/Work In Progress/DebugPanel/001 DebugPanel - Specification.md>),
   existing utility behavior, unrelated gameplay messages and optional integrations.
 - [ ] Complete code review, approved UAT and explicit Debug Panel acceptance;
   update user documents and close out its wash-up.
-- [ ] Resume the separately paused [TTC work](<../InventoryCompanion_DEV/Project/DevDocs/Work In Progress/TTCIntegration/003 TTCIntegration - Post-Implementation Wash-Up.md>).
+- [ ] Resume the separately paused [TTC work](<../InventoryCompanion/Project/DevDocs/Work In Progress/TTCIntegration/003 TTCIntegration - Post-Implementation Wash-Up.md>).
   Resolve its outstanding W9/W10 work and acceptance before claiming TTC is ready.
 - [ ] Retain real older-schema migration testing as a release obligation;
   synthetic snapshot/reader checks do not replace it.
@@ -281,7 +281,7 @@ records. The library version is not tied to either consumer's version.
 - [ ] **Library:** establish its manifest/version policy, BBCode publishing
   documents, candidate review, staging/package verification, ZIP archive/hash
   records, release tags and authorized ESOUI/GitHub publication targets.
-- [ ] **InventoryCompanion:** follow the existing [release process](../InventoryCompanion_DEV/Project/Processes/Release.md).
+- [ ] **InventoryCompanion:** follow the existing [release process](../InventoryCompanion/Project/Processes/Release.md).
   Verify its packager handles the new manifest dependency and binding, excludes
   workspace/library source and preserves DEV/release identity conversion.
 - [ ] **AutoNomNom:** establish an approved project-specific release checklist

@@ -17,7 +17,7 @@ Do not install or publish this folder as a working library.
 
 ## Development layout
 
-Keep this repository beside `InventoryCompanion_DEV` and `AutoNomNom`.
+Keep this repository beside `InventoryCompanion` and `AutoNomNom`.
 Open [the multi-root workspace](<C:/git/InventoryCompanion-Libraries.code-workspace>)
 to work with all three. AutoNomNom is included for compatibility planning;
 its migration is a separately approved consumer task.
