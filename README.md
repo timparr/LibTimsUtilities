@@ -24,8 +24,14 @@ its migration is a separately approved consumer task.
 Consumers register a friendly name and a debug-setting getter with
 `RegisterAddon`, then pass the returned token to messaging calls. All
 consumers share one message limiter; debug settings remain consumer-owned.
+`GetRateLimitHitCount(token)` returns that registration's runtime count of
+messages affected by the shared limiter. Synthetic captures do not increment it.
 Formatting, geometry and markup helpers are called directly. The icon picker
 takes a caller-provided anchor and title; timing contexts are independent.
+
+The release suite includes synthetic duplicate, burst and destination checks.
+The private tester can also run guided checks of actual chat and screen output;
+those visual checks require a person's observations.
 
 The library has no InventoryCompanion dependency. IC migration and a shared
 debug panel are separate features. Release and consumer minimum-version

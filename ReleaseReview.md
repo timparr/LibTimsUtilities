@@ -5,16 +5,16 @@ Use this template for any ESO add-on, regardless of its features, test framework
 
 ##Review for release of LibTimsUtilities
 Status: [Not Approved]
-Reviewed (UTC): PENDING
-Reviewer: AI assistant using Copilot SDK in VS Code; model not available
+Reviewed (UTC): 2026-12-20T19:22:44Z
+Reviewer: Independent AI code reviewer and AI assistant using Copilot SDK in VS Code; model not available
 Add-on: LibTimsUtilities
-Reviewed source: PENDING; runtime files are uncommitted
+Reviewed source: runtime commit `2da0c6d3fa66d8322abdc19e4f33ebdc5a84d56e`.
 Baseline review: NONE - first release
 Review mode: FULL
 Release version: 0.1.0
 Release commit: <filled at freeze>
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
-Review status: INCOMPLETE
+Review status: COMPLETE - no findings
 
 Before Freeze, leave Status `[Not Approved]` and keep only the three package checks pending. Freeze completes those checks and sets Status to `[Approved for Release]` only when all checks pass, no findings remain unresolved, and Pending items is `- None.`. This status does not substitute for the separate GO for UAT or Tim's single release approval.
 
@@ -22,7 +22,7 @@ Before Freeze, leave Status `[Not Approved]` and keep only the three package che
 
 ### Review scope
 
-- [ ] Record the reviewed release source identity and comparison baseline. Use DELTA for routine reviews with an identifiable approved baseline; explain FULL for a first baseline, unavailable/unverifiable baseline, broad architectural changes, or a specific concern requiring complete inspection. A previous ZIP or test report alone is not an approved source-review baseline.
+- [x] Record the reviewed release source identity and comparison baseline. Use DELTA for routine reviews with an identifiable approved baseline; explain FULL for a first baseline, unavailable/unverifiable baseline, broad architectural changes, or a specific concern requiring complete inspection. A previous ZIP or test report alone is not an approved source-review baseline.
 
 ### Checks performed and results
 
@@ -32,91 +32,111 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 | Check | Changed | Result |
 |---|---|---|
-| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. |  |  |
-| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. |  |  |
-| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. |  |  |
-| **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. |  |  |
-| **Listing, rights, and uploader certifications:** The listing prominently identifies the current release version, and the description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. |  | See documentation review |
-| **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. |  | Certified by @Tim-P |
-| **Listing, rights, and uploader certifications:** The add-on is free of charge (including elsewhere), has no paid/trial/time limit, and contains no advertisements, promotions, or nag screens. Submitted code, description, credits, and images are neither harmful nor offensive; names/descriptions contain no profanity. |  | Certified by @Tim-P |
-| **Listing, rights, and uploader certifications:** The uploader owns or has submission permission for all material. Credit borrowed code, concepts, assets, and information, including material identified through AI-assisted research; record applicable licenses/permissions. The author confirms they can maintain the resulting code. |  | Certified by @Tim-P |
-| **Listing, rights, and uploader certifications:** If AI generated code the author cannot personally verify as correct, efficient, maintainable, and safe, place AI disclosure at the beginning of the description. Disclosure is optional for ideation-only use when the author wrote and validated the final code. Record which case applies. |  | See documentation review |
-| **Listing, rights, and uploader certifications:** For a patch/takeover of another author's add-on, record the license, original-author contact and response, and required permission before proceeding. An unanswered request is not permission; unresolved authorization blocks approval. |  | Certified by @Tim-P |
-| **Listing, rights, and uploader certifications:** Confirm the listing's patch/companion-add-on option matches the author's intent and that the author monitors ESOUI private messages for moderator requests. Confirm the submission meets the upload requirements assessed in this report. |  | Certified by @Tim-P |
-| **Supported functionality:** No gameplay actions run before entering the world or during character selection/creation, loading screens, Crown Store use, scrying, or Tales of Tribute. Necessary add-on initialization is distinct from performing gameplay actions. |  |  |
-| **Supported functionality:** No player movement, combat actions, skill casts, movement/combat keybind activation, or quickslot use is triggered by the add-on. |  |  |
-| **Supported functionality:** The player initiates interactions; the add-on does not start them. Any actions performed within an interaction use supported APIs, including the required protected-call mechanism, and stop when the interaction or permission is no longer valid. |  |  |
-| **Supported functionality:** Public chat is never sent automatically; text may only be prepared for the player to send. Local diagnostic/chat-window output is not public-chat transmission. |  |  |
-| **Supported functionality:** No bypass of combat/gameplay restrictions, private/locked API use, or loophole exploits. If a feature's permissibility is unresolved, require a supplied ESOUI/ZOS clarification before approval rather than inventing an exception. |  |  |
-| **Supported functionality:** No real-time external-service communication or prohibited group-data exchange through MapPings or other workarounds. Runtime file access uses supported saved-variable APIs only; any external non-real-time client must not modify files held in memory by the running game. |  |  |
-| **Supported functionality:** Runtime-loaded code/assets use supported Lua, XML, and DDS formats plus the manifest, stay within `live/AddOns`, and are no more than three subfolder levels below the manifest. Distinguish runtime-loaded assets from permitted archive documentation/images. |  |  |
-| **Supported functionality:** No malicious/disruptive behavior or control of another player's actions. No custom sounds/videos, unsupported external 3D objects, prohibited nameplate/restricted-UI changes, or 2D-projection workaround for restricted 3D markers; any markers use supported APIs and respect location restrictions. |  |  |
-| **Manifest and dependencies:** Use `.txt` for PC-only or `.addon` for console support, not both for the same add-on. The UTF-8 manifest has no BOM. Every line is at most 301 bytes; comment lines must also stay within 1,024 characters (the stricter byte limit still applies). |  |  |
-| **Manifest and dependencies:** Require `Title`, positive-integer `AddOnVersion`, `APIVersion` (one or two integer values), and the ESOUI/Minion `Version`. Directives use `## Name: value`; repeated directives are used only where supported. Required dependencies use space-separated `Name>=integer` entries; optional dependencies must not become required. |  |  |
-| **Manifest and dependencies:** Resolve every manifest/XML include relative to its containing file, confirm existence and intended load order, and inspect any variable expansion or special-folder usage. Assess platform-specific directives if present. |  |  |
-| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. |  |  |
-| **Manifest and dependencies:** Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if there are no dependencies. |  |  |
-| **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. |  |  |
-| **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. |  |  |
-| **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. |  |  |
-| **Initialization, naming, and saved data:** Prefer locals and one prefixed add-on global table; prefix necessary saved-variable, control, binding, scene, dialog, and event namespace names. Explain necessary global exceptions and material maintainability concerns. |  |  |
-| **Initialization, naming, and saved data:** Initialize saved variables only after the matching `EVENT_ADD_ON_LOADED`, check the add-on name, and unregister completed initialization callbacks. Use supported saved-variable wrappers, appropriate account/character-ID scope, and an intentional NA/EU sharing policy. |  |  |
-| **Initialization, naming, and saved data:** Review defaults, persistence, scope isolation, malformed/older data, and preservation of unrelated user settings where changed or otherwise in scope. Review migrations/import/export/cleanup only if implemented or changed. Cite prior or relevant test evidence when available; assess material migration risks without mutating live saved data. |  |  |
-| **Core behavior and correctness:** Identify the add-on's main responsibilities and expected outcomes from its code and supplied documentation. Trace representative normal, empty, invalid, boundary, repeated, and interrupted operations as applicable. Inspect changed paths and callers; cite relevant prior or current test evidence only as supporting context, and record material defects or limitations. |  |  |
-| **Core behavior and correctness:** Review assumptions about API availability, permissions, optional features, state validity, and operation ordering. Check explicit failure handling, recovery, and user-data integrity. Record concrete limitations and maintainability concerns without claiming the code is bug-free. |  |  |
-| **Events and lifecycle:** Inventory relevant event listeners, hooks, periodic updates, and delayed callbacks. Assess their lifecycle, shared consumers, duplicate prevention, cancellation/cleanup, and stale-state or re-entrant behavior as applicable. For changed paths, inspect registrations and teardown directly; cite existing tests as supporting evidence and note relevant gaps. Always-on registrations may be justified by their purpose and cost. |  |  |
-| **Events and lifecycle:** For frequently firing events, review applicable filters, matching namespace/event IDs, supported parameters, and successful application. Avoid duplicate filter types on one registration; use distinct namespaces where distinct values require them. Assess debounce/coalescing/throttling or other mitigation without assuming every listener needs it. Distinguish code inspection and synthetic invocation from actual game event delivery; assess actual delivery during checkout UAT before Freeze. |  |  |
-| **User interface and configuration:** Where present, inspect settings, controls, commands, and other user entry points for valid defaults, bounds, state changes, and consistency with documented behavior. Cite relevant existing tests as supporting evidence. Mark UI/configuration checks N/A for add-ons that do not provide them. |  |  |
-| **User interface and configuration:** Where present, review formatting/localization, messages, notification frequency, visibility/restoration, and separation of local output from public communication. Distinguish code/data inspection from rendering, usability, and actual input handling; obtain human observation during checkout UAT before Freeze. |  |  |
-| **Performance and queued operations:** Inspect potentially expensive routines affected by changes or presenting a specific risk: high-frequency callbacks, repeated/bulk work, allocations, polling, data-heavy APIs, and queued/retried operations. Assess scaling, per-frame work, queue bounds, retry limits, ordering, cancellation, and backlog recovery where applicable. Reference lifecycle findings rather than repeating them. |  |  |
-| **Performance and queued operations:** Assess how identified costs are mitigated through filtering, debounce, coalescing, caching, batching, bounded work, or other appropriate design. Existing measurements may support the assessment but are not required for every routine. Do not demand instrumentation or debounce without a concrete risk. |  |  |
-| **Performance and queued operations:** For relevant existing measurements, record workload/data size, repetitions, timing method, environment, measured values, and the limits used; do not impose universal millisecond targets. Preserve timing-only failures/outliers and assess gameplay impact when material. Do not mutate live data to obtain benchmarks. |  |  |
+| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PENDING: first-release package not yet built or verified. |
+| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PENDING: first-release package not yet built or verified. |
+| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PENDING: first-release package not yet built or verified; include MIT `LICENSE`. |
+| **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | Yes | N/A: neither a compilation nor a WTF folder is planned. |
+| **Listing, rights, and uploader certifications:** The listing prominently identifies the current release version, and the description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. | Yes | See documentation review |
+| **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** The add-on is free of charge (including elsewhere), has no paid/trial/time limit, and contains no advertisements, promotions, or nag screens. Submitted code, description, credits, and images are neither harmful nor offensive; names/descriptions contain no profanity. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** The uploader owns or has submission permission for all material. Credit borrowed code, concepts, assets, and information, including material identified through AI-assisted research; record applicable licenses/permissions. The author confirms they can maintain the resulting code. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** If AI generated code the author cannot personally verify as correct, efficient, maintainable, and safe, place AI disclosure at the beginning of the description. Disclosure is optional for ideation-only use when the author wrote and validated the final code. Record which case applies. | Yes | See documentation review |
+| **Listing, rights, and uploader certifications:** For a patch/takeover of another author's add-on, record the license, original-author contact and response, and required permission before proceeding. An unanswered request is not permission; unresolved authorization blocks approval. | Yes | Certified by @Tim-P |
+| **Listing, rights, and uploader certifications:** Confirm the listing's patch/companion-add-on option matches the author's intent and that the author monitors ESOUI private messages for moderator requests. Confirm the submission meets the upload requirements assessed in this report. | Yes | Certified by @Tim-P |
+| **Supported functionality:** No gameplay actions run before entering the world or during character selection/creation, loading screens, Crown Store use, scrying, or Tales of Tribute. Necessary add-on initialization is distinct from performing gameplay actions. | Yes | PASS: initialization and utility source perform no gameplay actions. |
+| **Supported functionality:** No player movement, combat actions, skill casts, movement/combat keybind activation, or quickslot use is triggered by the add-on. | Yes | PASS: no such actions in manifest-loaded source. |
+| **Supported functionality:** The player initiates interactions; the add-on does not start them. Any actions performed within an interaction use supported APIs, including the required protected-call mechanism, and stop when the interaction or permission is no longer valid. | Yes | PASS: picker is caller-initiated UI; no gameplay interaction is started. |
+| **Supported functionality:** Public chat is never sent automatically; text may only be prepared for the player to send. Local diagnostic/chat-window output is not public-chat transmission. | Yes | PASS: `Messages.lua` uses local diagnostic output and screen announcements. |
+| **Supported functionality:** No bypass of combat/gameplay restrictions, private/locked API use, or loophole exploits. If a feature's permissibility is unresolved, require a supplied ESOUI/ZOS clarification before approval rather than inventing an exception. | Yes | PASS: none found in reviewed runtime. |
+| **Supported functionality:** No real-time external-service communication or prohibited group-data exchange through MapPings or other workarounds. Runtime file access uses supported saved-variable APIs only; any external non-real-time client must not modify files held in memory by the running game. | Yes | PASS: no network or external runtime file access; diagnostics use the declared saved global. |
+| **Supported functionality:** Runtime-loaded code/assets use supported Lua, XML, and DDS formats plus the manifest, stay within `live/AddOns`, and are no more than three subfolder levels below the manifest. Distinguish runtime-loaded assets from permitted archive documentation/images. | Yes | PASS: manifest loads root Lua/XML and references ESO art, not bundled assets. |
+| **Supported functionality:** No malicious/disruptive behavior or control of another player's actions. No custom sounds/videos, unsupported external 3D objects, prohibited nameplate/restricted-UI changes, or 2D-projection workaround for restricted 3D markers; any markers use supported APIs and respect location restrictions. | Yes | PASS: none found in reviewed runtime. |
+| **Manifest and dependencies:** Use `.txt` for PC-only or `.addon` for console support, not both for the same add-on. The UTF-8 manifest has no BOM. Every line is at most 301 bytes; comment lines must also stay within 1,024 characters (the stricter byte limit still applies). | Yes | PASS: `.txt`, no BOM, line limits checked. |
+| **Manifest and dependencies:** Require `Title`, positive-integer `AddOnVersion`, `APIVersion` (one or two integer values), and the ESOUI/Minion `Version`. Directives use `## Name: value`; repeated directives are used only where supported. Required dependencies use space-separated `Name>=integer` entries; optional dependencies must not become required. | Yes | PASS: title, API 101051, version 0.1.0 and encoded version 100 present; no dependencies. |
+| **Manifest and dependencies:** Resolve every manifest/XML include relative to its containing file, confirm existence and intended load order, and inspect any variable expansion or special-folder usage. Assess platform-specific directives if present. | Yes | PASS: manifest entries exist and XML parses; load order inspected. |
+| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PASS: manifest declares API 101051 and no dependencies. Runtime API was not recorded in the available test evidence. |
+| **Manifest and dependencies:** Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if there are no dependencies. | Yes | N/A: no addon dependencies. |
+| **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. | Yes | N/A: no optional addon dependencies. |
+| **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: real Lua implementation exercised under ESO stubs; picker, messaging, timing and integration reviewed. |
+| **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. | Yes | PASS: stubs cannot establish actual rendering, events or persistence; source inspected and UAT remains pending. |
+| **Initialization, naming, and saved data:** Prefer locals and one prefixed add-on global table; prefix necessary saved-variable, control, binding, scene, dialog, and event namespace names. Explain necessary global exceptions and material maintainability concerns. | Yes | PASS: library, diagnostics, bindings and controls use prefixed names. |
+| **Initialization, naming, and saved data:** Initialize saved variables only after the matching `EVENT_ADD_ON_LOADED`, check the add-on name, and unregister completed initialization callbacks. Use supported saved-variable wrappers, appropriate account/character-ID scope, and an intentional NA/EU sharing policy. | Yes | PASS: matching event initializes and unregisters; approved root diagnostic result is global, with no character/region settings or settings constructor. |
+| **Initialization, naming, and saved data:** Review defaults, persistence, scope isolation, malformed/older data, and preservation of unrelated user settings where changed or otherwise in scope. Review migrations/import/export/cleanup only if implemented or changed. Cite prior or relevant test evidence when available; assess material migration risks without mutating live saved data. | Yes | PASS: malformed diagnostics and preservation reviewed/tested; the updated runtime's release-suite result persisted and was verified. |
+| **Core behavior and correctness:** Identify the add-on's main responsibilities and expected outcomes from its code and supplied documentation. Trace representative normal, empty, invalid, boundary, repeated, and interrupted operations as applicable. Inspect changed paths and callers; cite relevant prior or current test evidence only as supporting context, and record material defects or limitations. | Yes | PASS: full utility, picker, timer, diagnostic and test paths reviewed; no confirmed defect. |
+| **Core behavior and correctness:** Review assumptions about API availability, permissions, optional features, state validity, and operation ordering. Check explicit failure handling, recovery, and user-data integrity. Record concrete limitations and maintainability concerns without claiming the code is bug-free. | Yes | PASS: input contracts, errors, cleanup and supported API assumptions reviewed; UAT remains separate. |
+| **Events and lifecycle:** Inventory relevant event listeners, hooks, periodic updates, and delayed callbacks. Assess their lifecycle, shared consumers, duplicate prevention, cancellation/cleanup, and stale-state or re-entrant behavior as applicable. For changed paths, inspect registrations and teardown directly; cite existing tests as supporting evidence and note relevant gaps. Always-on registrations may be justified by their purpose and cost. | Yes | PASS: load listener unregisters; paced test callbacks are bounded and generation-guarded. |
+| **Events and lifecycle:** For frequently firing events, review applicable filters, matching namespace/event IDs, supported parameters, and successful application. Avoid duplicate filter types on one registration; use distinct namespaces where distinct values require them. Assess debounce/coalescing/throttling or other mitigation without assuming every listener needs it. Distinguish code inspection and synthetic invocation from actual game event delivery; assess actual delivery during checkout UAT before Freeze. | Yes | PASS: no high-frequency listeners; in-game initialization and paced guided callbacks were exercised. |
+| **User interface and configuration:** Where present, inspect settings, controls, commands, and other user entry points for valid defaults, bounds, state changes, and consistency with documented behavior. Cite relevant existing tests as supporting evidence. Mark UI/configuration checks N/A for add-ons that do not provide them. | Yes | PASS: picker validation and callbacks reviewed and tested under stubs; no settings panel. |
+| **User interface and configuration:** Where present, review formatting/localization, messages, notification frequency, visibility/restoration, and separation of local output from public communication. Distinguish code/data inspection from rendering, usability, and actual input handling; obtain human observation during checkout UAT before Freeze. | Yes | PASS: the updated guided report records human passes for messaging and the picker question; Tim reports the picker works fine. |
+| **Performance and queued operations:** Inspect potentially expensive routines affected by changes or presenting a specific risk: high-frequency callbacks, repeated/bulk work, allocations, polling, data-heavy APIs, and queued/retried operations. Assess scaling, per-frame work, queue bounds, retry limits, ordering, cancellation, and backlog recovery where applicable. Reference lifecycle findings rather than repeating them. | Yes | PASS: on-demand bounded picker catalogue and finite cancellable guided sequence inspected. |
+| **Performance and queued operations:** Assess how identified costs are mitigated through filtering, debounce, coalescing, caching, batching, bounded work, or other appropriate design. Existing measurements may support the assessment but are not required for every routine. Do not demand instrumentation or debounce without a concrete risk. | Yes | PASS: picker controls are reused and guided work is paced; no high-frequency listener. |
+| **Performance and queued operations:** For relevant existing measurements, record workload/data size, repetitions, timing method, environment, measured values, and the limits used; do not impose universal millisecond targets. Preserve timing-only failures/outliers and assess gameplay impact when material. Do not mutate live data to obtain benchmarks. | Yes | PASS: one in-game suite run of 1,000 `FormatTime` calls, timed by `GetGameTimeMilliseconds()`, passed its 100 ms limit. The passing elapsed value is not persisted. |
 
 ### Test results
 
-- <x>/<y> synthetic tests passed, or PENDING until run
-- <x>/<y> user driven unit tests passed, or PENDING until the Debug Key autotests run in the checkout
-- UAT: PENDING; runtime identity: <64-hex SHA256>; <Tim's actual functionality report>
-
-After step 8 UAT passes, replace `PENDING` with `PASS` and retain this exact one-line format.
--
+- 28/28 synthetic tests passed
+- Library synthetic tests used isolated Lua 5.1 with ESO stubs, 2026-12-20.
+- 50/50 private tester synthetic and library integration tests passed; isolated Lua 5.1 with ESO stubs, 2026-12-20.
+- 5/5 user driven unit tests passed
+- Updated release suite: report timestamp 19:23:22 UTC, saved at 19:23:27 UTC on 2026-12-20; version 0.1.0.
+- Updated guided report: messaging passed automatically and manually; the picker question passed manually.
+- Prepared runtime identity: `167BF0AB8305602B8A7077359559F940AE6617739C0C707611B477D1B9F52611`.
+- The guided run started at 19:22:31 UTC, nine seconds before the runtime commit; the reviewed test-definition file had already been written and was unchanged when committed. The release suite ran after the commit.
+- Previous candidate runtime identity: `4C379F3AC57D01959726F47758D48349A18505C4EAAB475D738160C3BFE9B051`. The manual picker question changed the runtime; the updated identity and test round are recorded above.
+- Private tester checkout: `41c6d18126ca719fadd0002eb0540d0f4330de1b` plus reviewed local changes to `GuidedTests.lua` (SHA-256 `95E0BF1E4173EFC4185D33A213E6632F3DCEB2A9F83E220591485C1DA7797C38`) and `Window.xml` (SHA-256 `47B73ED5E059389339EB7FB6877062CBD27E3A3A1F121777CA0549B8FAECC447`).
+- SavedVariables backup: complete on-disk library file, verified SHA-256 `ECFE134488DEA449E133ED0B089DE28D840C746F661F9F29A335E1F13629FC92`, stored in the MAS library backup folder as `LibTimsUtilities-20261220-190715521Z.lua`. ESO was running; the source was last saved at 11:29:35 UTC. This is not a backup of other game data.
+- Previous candidate Debug Key suite: 5/5 passed, saved at 19:11:35 UTC on 2026-12-20; report timestamp 19:11:02 UTC, version 0.1.0.
+- Previous candidate guided messaging: automatic and human results passed in the saved tester report. The tester's inventory open/close action also passed automatically, but tests the private tester framework, not the library.
+- UAT: PASS; runtime identity: 167BF0AB8305602B8A7077359559F940AE6617739C0C707611B477D1B9F52611; Tim reported the picker works fine; the saved guided report records human passes for messaging and picker.
+- Earlier saved observations: library suite 5/5, guided messaging automatic and manual pass, inventory action automatic pass. These were not tied to a committed runtime identity and are not release UAT.
 
 ### Summary
 
-<Brief overall review status; keep findings and pending actions in the adjacent sections.>
+Independent source reviews found no confirmed runtime defects; checkout UAT passed. First-release packaging remains outstanding.
 
 ### Findings
 
-- <Finding and evidence, or "No findings identified in the assessed scope.">
+- No confirmed source findings in the assessed scope.
 
 ### Pending items
 
-- <List only review-form criteria whose result is PENDING, and identify whether testing or Freeze is the missing evidence. Tests and metrics may appear only as missing evidence for a criterion, not as standalone items. Use "- None." when no review criteria are pending.>
+- Package and installation (runtime layout): the first-release ZIP has not been built or verified.
+- Package and installation (excluded files): the first-release ZIP has not been built or verified.
+- Package and installation (required documents): the first-release ZIP has not been built or verified.
 
 ### Documentation review
 
 | Document | Check | Result |
 |---|---|---|
-| `Project/Publishing/Source Documents/ReadMe-Header.bbcode` | Does the listing header prominently identify the current release version and required dependency (name and minimum version), and include the required AI disclosure when applicable? |  |
-| `Project/Publishing/Source Documents/ReadMe-Body.bbcode` | Is the feature overview accurate and up to date with the current implemented add-on? |  |
-| `Project/Publishing/Source Documents/Changelog.bbcode` | Does the changelog accurately cover all cumulative unreleased changes, with the newest version first? |  |
+| `Project/Publishing/Source Documents/ReadMe-Header.bbcode` | Does the listing header prominently identify the current release version and required dependency (name and minimum version), and include the required AI disclosure when applicable? | PASS: prepared header identifies 0.1.0 and discloses AI-generated code; the body states there are no required dependencies. No claim is made about the author's verification ability or an inspected live listing. |
+| `Project/Publishing/Source Documents/ReadMe-Body.bbcode` | Is the feature overview accurate and up to date with the current implemented add-on? | PASS: description and installation match reviewed functionality. |
+| `Project/Publishing/Source Documents/Changelog.bbcode` | Does the changelog accurately cover all cumulative unreleased changes, with the newest version first? | PASS: first-release functionality is described under 0.1.0. |
 
 ### Version recommendation
 
-<Recommend the next major.minor.patch version and briefly explain why, based on the cumulative changes. Mark PENDING until the author agrees the version; a recommendation is not agreement or authorization to change metadata.>
+**0.1.0** for the first publication: it is the existing, consistent checkout
+version and the previously agreed initial candidate. Tim confirmed it on
+2026-12-20. A possible 1.0.0 release afterward is a separate release.
 
 ### Changes reviewed
 
-(Proposed scope; standards review not yet performed.)
+Full initial review; there is no approved earlier review baseline.
 
-- `LibTimsUtilities.lua`: `OnAddonLoaded`, `InitializeDiagnostics`, `IsValidReport`.
-- `Messages.lua`: `RegisterAddon`, `DisplayName`, alert helpers, `DebugMessage`,
-  `UserMessage`, `UserWarning`, `UserError`, message capture and shared limiter.
+- `LibTimsUtilities.lua`: `OnAddonLoaded`, `InitializeDiagnostics`,
+  `IsValidReport`, `IsValidUnitTestResults`.
+- `Messages.lua`: `RegisterAddon`, `DisplayName`, `GetRateLimitHitCount`, alert
+  helpers, `DebugMessage`, `UserMessage`, `UserWarning`, `UserError`, message
+  capture and shared limiter.
 - `Formatting.lua`: `UnCamelCase`, `FormatTime`, `FormatBigNumber`, `EscapeEsoMarkup`.
 - `Geometry.lua`: `Intersects`, `Clamp`.
 - `Timing.lua`: `CreateTimer`, `TimeAction`, `TimePhase`, `GetLastTiming`.
 - `IconPicker.lua`, `IconPicker.xml`, `IconPickerCatalog.lua`,
   `IconTextureBounds.lua`: picker entry points, callbacks, controls, catalogue
   and preview data.
-- `LibTimsUtilities_UnitTests.lua`, `Bindings.xml`: Debug Key and release suite.
-(verbatim): No other code changes were present and so they were not rechecked.
+- `LibTimsUtilities_UnitTests.lua`, `LibTimsUtilities_ObservedTests.lua`,
+  `Bindings.xml`: Debug Key, release suite and guided messaging scenarios.
+- The manual picker question and private tester integration were independently
+  reviewed after the initial full review; no significant issues were found.
+- The remaining manifest-loaded library files, manifest, publishing documents,
+  licensing and package requirements were also reviewed. There is no claim of
+  production consumer compatibility before the separate consumer migration.

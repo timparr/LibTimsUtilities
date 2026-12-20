@@ -1,5 +1,12 @@
 [SIZE="2"][B]LibTimsUtilities[/B][/SIZE]
 
 A shared utility library for Elder Scrolls Online addons. It provides
-formatting, messaging, geometry, timing, and an icon and colour picker.
-The library is under development and has not yet been published.
+shared messaging and screen alerts, formatting, geometry, timing, and an
+icon and colour picker. It has no required addon dependencies.
+
+Install the LibTimsUtilities folder in your ESO live\AddOns folder and enable
+it alongside addons that use it. It does not run consumer actions on its own.
+
+Addon authors can register a name and debug-setting callback for messaging;
+participating addons share duplicate and burst filtering. The library also
+provides a Debug Key test suite and diagnostic results.
