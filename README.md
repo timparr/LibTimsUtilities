@@ -9,9 +9,9 @@ The first release, 0.1.0, is published on ESOUI. See `LibTimsUtilities.txt` for
 the checkout's version; consumer migrations have their own approval and
 verification gates.
 
-- [Specification](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/001 UtilityLibrary - Specification.md>)
-- [Implementation plan](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/002 UtilityLibrary - Implementation Plan.md>)
-- [Post-implementation record](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/003 UtilityLibrary - Post-Implementation Wash-Up.md>)
+- [Specification](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Archived Plans/UtilityLibrary/001 UtilityLibrary - Specification.md>)
+- [Implementation plan](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Archived Plans/UtilityLibrary/002 UtilityLibrary - Implementation Plan.md>)
+- [Post-implementation record](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Archived Plans/UtilityLibrary/003 UtilityLibrary - Post-Implementation Wash-Up.md>)
 - [Contributor rules](AGENTS.md)
 - [Workspace setup and release-readiness checklist](WorkspaceChecklist.md)
 
