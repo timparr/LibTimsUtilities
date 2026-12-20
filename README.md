@@ -5,8 +5,9 @@ migrations are separate.
 
 ## Current state
 
-The library is published on ESOUI. See `LibTimsUtilities.txt` for the checkout's
-version; consumer migrations have their own approval and verification gates.
+The first release, 0.1.0, is published on ESOUI. See `LibTimsUtilities.txt` for
+the checkout's version; consumer migrations have their own approval and
+verification gates.
 
 - [Specification](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/001 UtilityLibrary - Specification.md>)
 - [Implementation plan](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/002 UtilityLibrary - Implementation Plan.md>)
