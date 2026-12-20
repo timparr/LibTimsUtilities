@@ -1,7 +1,7 @@
 LibTimsUtilities = {
     Name = "LibTimsUtilities",
     SettingsName = "LibTimsUtilities_SavedVariables",
-    Version = "1.0.0",
+    Version = "1.0.1",
 }
 local lib = LibTimsUtilities
 
