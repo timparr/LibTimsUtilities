@@ -17,4 +17,5 @@ IconTextureBounds.lua
 IconPicker.xml
 IconPicker.lua
 LibTimsUtilities_UnitTests.lua
+LibTimsUtilities_ObservedTests.lua
 Bindings.xml

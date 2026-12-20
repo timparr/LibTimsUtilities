@@ -1,5 +1,6 @@
 local lib = LibTimsUtilities
 local registrations = {}
+local BURST_RESET_MS = 3000
 local lastMessageTime, spamCount, lastSentText, lastSentTimeMS = 0, 0, "", 0
 local capturedMessages, captureClockMs, savedLimiterState
 
@@ -19,12 +20,16 @@ function lib.RegisterAddon(friendlyName, debugGetter)
     assert(type(friendlyName) == "string" and friendlyName:match("%S"), "A non-empty friendly name is required")
     assert(type(debugGetter) == "function", "A debug getter is required")
     local token = {}
-    registrations[token] = { name = friendlyName, debugGetter = debugGetter }
+    registrations[token] = { name = friendlyName, debugGetter = debugGetter, rateLimitHits = 0 }
     return token
 end
 
 function lib.DisplayName(token)
     return Registration(token).name
+end
+
+function lib.GetRateLimitHitCount(token)
+    return Registration(token).rateLimitHits
 end
 
 local function ShowCSA(message, category)
@@ -97,9 +102,12 @@ local function HandleSpamAndSend(registration, message, alert, colorPrefix, rest
     end
 
     lastSentText, lastSentTimeMS = textKey, nowMS
-    local isSpamming = now - lastMessageTime < 3
+    local isSpamming = now - lastMessageTime < BURST_RESET_MS / 1000
     lastMessageTime = now
     if not isSpamming then spamCount = 1 else spamCount = spamCount + 1 end
+    if spamCount >= 6 and not capturedMessages then
+        registration.rateLimitHits = registration.rateLimitHits + 1
+    end
     if spamCount < 6 then
         SendMessageNow(registration, message, alert, colorPrefix)
     elseif spamCount == 6 then

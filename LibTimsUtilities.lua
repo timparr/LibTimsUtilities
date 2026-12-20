@@ -12,6 +12,41 @@ local function IsValidReport(report)
     return passed ~= nil and tonumber(total) > 0 and tonumber(passed) <= tonumber(total)
 end
 
+local function IsValidUnitTestResults(results, report)
+    if type(results) ~= "table" or type(results.timestamp) ~= "number"
+        or results.timestamp <= 0 or results.timestamp % 1 ~= 0
+        or type(results.libraryVersion) ~= "string" or results.libraryVersion == ""
+        or (results.state ~= "in-progress" and results.state ~= "complete")
+        or type(results.tests) ~= "table" or type(report) ~= "string" then
+        return false
+    end
+    local timestamp, version, state = report:match("^(%d+) | ([^|]+) | (.+)$")
+    if tonumber(timestamp) ~= results.timestamp or version ~= results.libraryVersion then return false end
+    local passed = 0
+    for index = 1, #results.tests do
+        local test = results.tests[index]
+        if type(test) ~= "table" or type(test.name) ~= "string" or test.name == ""
+            or (test.status ~= "pass" and test.status ~= "fail")
+            or (test.status == "fail" and (type(test.detail) ~= "string" or test.detail == ""))
+            or (test.status == "pass" and test.detail ~= nil) then
+            return false
+        end
+        if test.status == "pass" then passed = passed + 1 end
+    end
+    for index in pairs(results.tests) do
+        if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #results.tests then
+            return false
+        end
+    end
+    if results.state == "in-progress" then
+        return state == "IN PROGRESS" and results.outcome == nil
+    end
+    local reportedPassed, reportedTotal = state:match("^(%d+)/(%d+) tests passed$")
+    local expectedOutcome = passed == #results.tests and "pass" or "fail"
+    return #results.tests > 0 and tonumber(reportedPassed) == passed
+        and tonumber(reportedTotal) == #results.tests and results.outcome == expectedOutcome
+end
+
 local function InitializeDiagnostics()
     local diagnostics = LibTimsUtilities_Diagnostics
     if type(diagnostics) ~= "table" then
@@ -31,6 +66,10 @@ local function InitializeDiagnostics()
     if report ~= nil and not IsValidReport(report) then
         d("LibTimsUtilities diagnostics releaseSuite.testReports is malformed; removing that field.")
         diagnostics.releaseSuite.testReports = nil
+    end
+    local details = diagnostics.unitTestResults
+    if details ~= nil and not IsValidUnitTestResults(details, diagnostics.releaseSuite.testReports) then
+        d("LibTimsUtilities diagnostics unitTestResults is malformed or does not match the summary; preserving it.")
     end
     lib.Diagnostics = diagnostics
 end

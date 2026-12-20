@@ -29,6 +29,7 @@
         </Button>
         <Label name="LibTimsUtilities_IconPickerHeading_Template" virtual="true" font="ZoFontGameBold" />
 
+        <TopLevelControl name="LibTimsUtilities_IconPickerCursorLock" mouseEnabled="false" hidden="true" />
         <TopLevelControl name="LibTimsUtilities_IconPickerWindow" clampedToScreen="true" mouseEnabled="true" movable="true" hidden="true">
             <Dimensions x="860" y="800" />
             <Anchor point="CENTER" relativeTo="GuiRoot" relativePoint="CENTER" />

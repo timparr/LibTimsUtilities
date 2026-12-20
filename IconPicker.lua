@@ -20,6 +20,8 @@ local activeSelection
 local white = { 1, 1, 1, 1 }
 local columns, tileSize, tileGap = 7, 48, 6
 local window = LibTimsUtilities_IconPickerWindow
+local cursorLock = LibTimsUtilities_IconPickerCursorLock
+SCENE_MANAGER:RegisterTopLevel(cursorLock, TOPLEVEL_LOCKS_UI_MODE)
 local categoryContainer = window:GetNamedChild("Categories")
 local scrollContainer = window:GetNamedChild("ScrollContainer")
 local scrollChild = scrollContainer:GetNamedChild("ScrollChild")
@@ -215,6 +217,7 @@ function iconPicker.Open(anchorControl, title, initialIcon, initialColor, onConf
     window:ClearAnchors()
     window:SetAnchor(TOPLEFT, GuiRoot, TOPLEFT, left, top)
     window:SetHidden(false)
+    SCENE_MANAGER:ShowTopLevel(cursorLock)
     window:BringWindowToTop()
 end
 
@@ -229,6 +232,7 @@ function iconPicker.Confirm()
     local selection = activeSelection
     activeSelection = nil
     window:SetHidden(true)
+    SCENE_MANAGER:HideTopLevel(cursorLock)
     selection.onConfirm(selection.icon, CopyColor(selection.color))
 end
 
@@ -238,6 +242,7 @@ function iconPicker.Cancel()
     local selection = activeSelection
     activeSelection = nil
     window:SetHidden(true)
+    SCENE_MANAGER:HideTopLevel(cursorLock)
     if selection.onCancel then
         selection.onCancel()
     end
@@ -253,5 +258,6 @@ confirmButton:SetHandler("OnClicked", iconPicker.Confirm)
 window:GetNamedChild("BtnCancel"):SetHandler("OnClicked", iconPicker.Cancel)
 window:GetNamedChild("BtnCancelBottom"):SetHandler("OnClicked", iconPicker.Cancel)
 window:SetHandler("OnHide", iconPicker.Cancel)
+cursorLock:SetHandler("OnHide", iconPicker.Cancel)
 
 this.IconPicker = iconPicker

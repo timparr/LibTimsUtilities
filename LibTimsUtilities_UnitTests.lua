@@ -1,53 +1,185 @@
 local lib = LibTimsUtilities
 
-local function TestMessaging()
+local first, second
+
+local function Describe(value)
+    local text = tostring(value)
+    if #text > 200 then return text:sub(1, 200) .. "..." end
+    return text
+end
+
+local function Expect(actual, expected, description)
+    if actual ~= expected then
+        error(string.format("%s: expected %s, got %s", description, Describe(expected), Describe(actual)), 2)
+    end
+end
+
+local function TestRegistrations()
+    if not first then
+        first = lib.RegisterAddon("LibTimsUtilities test one", function() return false end)
+        second = lib.RegisterAddon("LibTimsUtilities test two", function() return true end)
+    end
+    return first, second
+end
+
+local function Capture(operation)
     local clock = 10000
-    local first = lib.RegisterAddon("LibTimsUtilities test one", function() return false end)
-    local second = lib.RegisterAddon("LibTimsUtilities test two", function() return true end)
     lib.BeginMessageCapture(function() return clock end)
-    local ok, failure = pcall(function()
-        lib.UserMessage(first, "synthetic", "synthetic")
-        clock = clock + 1
-        lib.UserMessage(second, "synthetic", "synthetic")
-    end)
+    local ok, failure = pcall(operation, function(value) clock = value end)
     local messages = lib.EndMessageCapture()
     if not ok then error(failure, 0) end
-    return #messages == 2 and messages[1].chat == "synthetic"
-        and messages[2].suppressed == true
+    return messages
+end
+
+local function TestDuplicates()
+    local a, b = TestRegistrations()
+    local messages = Capture(function(setClock)
+        lib.UserMessage(a, "synthetic duplicate", "first")
+        setClock(10499)
+        lib.UserMessage(b, "synthetic duplicate", "second")
+        setClock(10500)
+        lib.UserMessage(b, "synthetic duplicate", "third")
+    end)
+    Expect(#messages, 3, "Duplicate message count")
+    Expect(not messages[1].suppressed, true, "First message not suppressed")
+    Expect(messages[2].suppressed, true, "Duplicate at 499 ms suppressed")
+    Expect(not messages[3].suppressed, true, "Message at 500 ms not suppressed")
+    Expect(messages[3].hud, "third", "Message at 500 ms HUD")
+    return true
+end
+
+local function TestBurst()
+    local a = TestRegistrations()
+    local messages = Capture(function(setClock)
+        for index = 1, 7 do
+            setClock(10000 + index)
+            lib.UserMessage(a, "synthetic chat " .. index, "synthetic HUD " .. index)
+        end
+        setClock(13007)
+        lib.UserMessage(a, "synthetic reset", "synthetic reset HUD")
+    end)
+    Expect(#messages, 8, "Burst message count")
+    for index = 1, 5 do
+        Expect(messages[index].chat, "synthetic chat " .. index, "Burst chat " .. index)
+        Expect(messages[index].hud, "synthetic HUD " .. index, "Burst HUD " .. index)
+    end
+    Expect(messages[6].chat, "synthetic chat 6", "Sixth burst chat")
+    Expect(messages[6].hud, "...check chat for more!", "Sixth burst HUD")
+    Expect(messages[7].chat, "synthetic chat 7", "Seventh burst chat")
+    Expect(messages[7].hud, nil, "Seventh burst HUD")
+    Expect(messages[8].chat, "synthetic reset", "Reset chat")
+    Expect(messages[8].hud, "synthetic reset HUD", "Reset HUD")
+    return true
+end
+
+local function TestRestrictedDestinations()
+    local a = TestRegistrations()
+    local hud = Capture(function(setClock)
+        for index = 1, 7 do
+            setClock(10000 + index)
+            lib.UserWarning(a, nil, "synthetic restricted HUD " .. index, true)
+        end
+    end)
+    local chat = Capture(function(setClock)
+        for index = 1, 7 do
+            setClock(10000 + index)
+            lib.UserWarning(a, "synthetic restricted chat " .. index, nil, true)
+        end
+    end)
+    local keys = Capture(function(setClock)
+        lib.UserWarning(a, nil, "synthetic one", true)
+        setClock(10001)
+        lib.UserWarning(a, nil, "synthetic two", true)
+        setClock(10002)
+        lib.UserWarning(a, nil, "synthetic two", true)
+    end)
+    local mixed = Capture(function(setClock)
+        for index = 1, 7 do
+            setClock(10000 + index)
+            lib.UserWarning(a, "synthetic mixed chat " .. index, "synthetic mixed HUD " .. index, true)
+        end
+        setClock(10008)
+        lib.UserWarning(a, "synthetic mixed chat 7", "synthetic mixed HUD 7", true)
+    end)
+    Expect(#hud, 6, "Restricted HUD message count")
+    Expect(hud[6].chat, nil, "Restricted HUD sixth chat")
+    Expect(hud[6].hud, "synthetic restricted HUD 6", "Restricted HUD sixth alert")
+    Expect(#chat, 7, "Restricted chat message count")
+    Expect(chat[6].hud, nil, "Restricted chat sixth HUD")
+    Expect(chat[7].hud, nil, "Restricted chat seventh HUD")
+    Expect(chat[7].chat, "synthetic restricted chat 7", "Restricted chat seventh message")
+    Expect(#keys, 3, "Restricted duplicate-key count")
+    Expect(not keys[2].suppressed, true, "Different HUD not suppressed")
+    Expect(keys[3].suppressed, true, "Repeated HUD suppressed")
+    Expect(#mixed, 8, "Mixed destination message count")
+    Expect(mixed[6].chat, "synthetic mixed chat 6", "Mixed sixth chat")
+    Expect(mixed[6].hud, "...check chat for more!", "Mixed sixth HUD")
+    Expect(mixed[7].chat, "synthetic mixed chat 7", "Mixed seventh chat")
+    Expect(mixed[7].hud, nil, "Mixed seventh HUD")
+    Expect(mixed[8].suppressed, true, "Mixed duplicate suppressed")
+    return true
 end
 
 local function TestFormatting()
-    return lib.FormatTime(61) == "1m 1s" and lib.FormatBigNumber(1000000) == "1.00m"
-        and lib.Clamp(12, 5, 10) == 5
+    Expect(lib.FormatTime(61), "1m 1s", "FormatTime(61)")
+    Expect(lib.FormatBigNumber(1000000), "1.00m", "FormatBigNumber(1000000)")
+    Expect(lib.Clamp(12, 5, 10), 5, "Clamp(12, 5, 10)")
+    return true
 end
 
 local function TestPerformance()
     local started = GetGameTimeMilliseconds()
     for index = 1, 1000 do
-        if type(lib.FormatTime(index)) ~= "string" then return false end
+        local actualType = type(lib.FormatTime(index))
+        if actualType ~= "string" then
+            error("FormatTime result type at " .. index .. ": expected string, got " .. actualType, 2)
+        end
     end
-    return GetGameTimeMilliseconds() - started <= 100
+    local elapsed = GetGameTimeMilliseconds() - started
+    if elapsed > 100 then error("Formatting performance: expected at most 100 ms, got " .. elapsed .. " ms", 2) end
+    return true
 end
 
 local tests = {
-    { name = "shared messaging", run = TestMessaging },
+    { name = "shared duplicate filtering", run = TestDuplicates },
+    { name = "shared burst filtering", run = TestBurst },
+    { name = "restricted destinations", run = TestRestrictedDestinations },
     { name = "formatting and geometry", run = TestFormatting },
     { name = "formatting performance", run = TestPerformance },
 }
 
 function lib.RunReleaseUnitTests()
-    local releaseSuite = lib.Diagnostics.releaseSuite
-    releaseSuite.testReports = GetTimeStamp() .. " | " .. lib.Version .. " | IN PROGRESS"
-    local passed = 0
-    for _, test in ipairs(tests) do
-        local ok, result = pcall(test.run)
-        if ok and result == true then
-            passed = passed + 1
-        else
-            d("LibTimsUtilities release test failed: " .. test.name .. " (" .. tostring(result) .. ")")
+    local diagnostics = lib.Diagnostics
+    local releaseSuite = diagnostics.releaseSuite
+    local previousSummary, previousDetails = releaseSuite.testReports, diagnostics.unitTestResults
+    local timestamp = GetTimeStamp()
+    local details = { timestamp = timestamp, libraryVersion = lib.Version, state = "in-progress", tests = {} }
+    releaseSuite.testReports = timestamp .. " | " .. lib.Version .. " | IN PROGRESS"
+    diagnostics.unitTestResults = details
+    local ok, failure = pcall(function()
+        local passed = 0
+        for _, test in ipairs(tests) do
+            local testOk, result = pcall(test.run)
+            local entry = { name = test.name, status = "pass" }
+            if testOk and result == true then
+                passed = passed + 1
+            else
+                entry.status = "fail"
+                entry.detail = testOk and ("Test returned " .. Describe(result)) or tostring(result)
+                if #entry.detail > 1024 then entry.detail = entry.detail:sub(1, 1024) .. "..." end
+                d("LibTimsUtilities release test failed: " .. test.name .. " (" .. entry.detail .. ")")
+            end
+            details.tests[#details.tests + 1] = entry
         end
+        details.state = "complete"
+        details.outcome = passed == #tests and "pass" or "fail"
+        d("LibTimsUtilities release suite: " .. passed .. "/" .. #tests .. " tests passed")
+        releaseSuite.testReports = timestamp .. " | " .. lib.Version .. " | "
+            .. passed .. "/" .. #tests .. " tests passed"
+    end)
+    if not ok then
+        releaseSuite.testReports = previousSummary
+        diagnostics.unitTestResults = previousDetails
+        error(failure, 0)
     end
-    releaseSuite.testReports = GetTimeStamp() .. " | " .. lib.Version .. " | "
-        .. passed .. "/" .. #tests .. " tests passed"
-    d("LibTimsUtilities release suite: " .. passed .. "/" .. #tests .. " tests passed")
 end
