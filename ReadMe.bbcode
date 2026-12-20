@@ -1,16 +1,22 @@
-[SIZE="4"][B]Current version: 0.1.0[/B][/SIZE]
+[SIZE="4"][B]Current version: 1.0.0[/B][/SIZE]
 
 [SIZE="2"][B]AI Disclosure[/B][/SIZE]
 Parts of this add-on's codebase and structure were generated with AI assistance. The author (@Tim-P) is responsible for its code and maintenance. Please see the included release review document for the current assessment and test results.
-[SIZE="2"][B]LibTimsUtilities[/B][/SIZE]
+[SIZE="4"][B]Library for Tim's Addons[/B][/SIZE]
+[SIZE="3"][B]LibTimsUtilities[/B][/SIZE]
 
-A shared utility library for Elder Scrolls Online addons. It provides
-shared messaging and screen alerts, formatting, geometry, timing, and an
-icon and colour picker. It has no required addon dependencies.
+This is a library for my addons. If one of my addons needs it, you need it. If it doesn't, you don't. No-one is choosing to install this on its own so I won't try to tell you how wonderful it is. If you know, you know.
 
-Install the LibTimsUtilities folder in your ESO live\AddOns folder and enable
-it alongside addons that use it. It does not run consumer actions on its own.
+Other addon devs can use it too. It'll save you writing your own:
 
-Addon authors can register a name and debug-setting callback for messaging;
-participating addons share duplicate and burst filtering. The library also
-provides a Debug Key test suite and diagnostic results.
+[LIST]
+[*]Messages and screen alerts, with debug settings and a shared anti-spam filter.
+[*]Formatting, geometry and markup helpers, plus timers.
+[*]An icon and colour picker.
+[/LIST]
+
+There's also a Debug Key test suite and diagnostic results, if you want to see what's going on.
+
+[SIZE="3"][B]Installation[/B][/SIZE]
+
+Install it with your addon manager, or unzip the LibTimsUtilities folder into your ESO live\AddOns folder. Make sure it's enabled alongside the addons that need it. That's it. It doesn't need any other addons to work.

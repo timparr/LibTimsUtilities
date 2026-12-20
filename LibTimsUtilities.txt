@@ -2,8 +2,8 @@
 ## Title: LibTimsUtilities
 ## Description: Shared utilities for ESO addons.
 ## Author: @Tim-P
-## Version: 0.1.0
-## AddOnVersion: 100
+## Version: 1.0.0
+## AddOnVersion: 10000
 ## IsLibrary: true
 ## SavedVariables: LibTimsUtilities_SavedVariables LibTimsUtilities_Diagnostics
 
