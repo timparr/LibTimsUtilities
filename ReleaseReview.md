@@ -4,7 +4,7 @@
 Use this template for any ESO add-on, regardless of its features, test framework, or release tooling. The report layout and review standards are together here: the standards are listed in the checks table. The release checklist defines the process. The timestamp is an audit record, not a freshness gate.
 
 ##Review for release of LibTimsUtilities
-Status: [Not Approved]
+Status: [Approved for Release]
 Reviewed (UTC): 2026-12-20T19:59:14Z
 Reviewer: AI assistant using Copilot SDK in VS Code and independent code-review agent; model not available
 Add-on: LibTimsUtilities
@@ -12,7 +12,7 @@ Reviewed source: release preparation commit `29ef657` and developer README commi
 Baseline review: approved 0.1.0 review at `v0.1.0` (`f654932935e7a458c4f49548765dd3b499885137`), reviewed 2026-12-20.
 Review mode: DELTA
 Release version: 1.0.0
-Release commit: <filled at freeze>
+Release commit: 0f85a5d3d3f302500cf18eb58759ffa1856041d2
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
 Review status: COMPLETE - findings resolved
 
@@ -32,9 +32,9 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 | Check | Changed | Result |
 |---|---|---|
-| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PENDING: 1.0.0 package verification at Freeze. |
-| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PENDING: 1.0.0 package verification at Freeze. |
-| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PENDING: 1.0.0 package verification at Freeze, including LICENSE. |
+| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PASS: Freeze verified the single LibTimsUtilities/ folder and required runtime files. |
+| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PASS: Freeze verified hidden paths, version-control files, executables, scripts, and unrelated files are absent. |
+| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PASS: Freeze verified ReadMe.bbcode, Changelog.bbcode, and ReleaseReview.md are present and byte-verified. |
 | **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | Yes | N/A: neither a compilation nor a WTF folder is planned. |
 | **Listing, rights, and uploader certifications:** The listing prominently identifies the current release version, and the description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. | Yes | See documentation review |
 | **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. | Yes | Certified by @Tim-P |
@@ -89,17 +89,16 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 Independent delta review, offline checks and checkout UAT passed.
 
-### Findings
+
+Final package verification passed.### Findings
 
 - Fixed: the draft review still described the 0.1.0 documents and recommendation; it now records the 1.0.0 delta and pending UAT.
 - Fixed: the developer README described the library as unpublished and did not distinguish the published baseline from the checkout. Focused independent re-review found no significant remaining issues.
 
 ### Pending items
 
-- Package and installation (runtime layout): 1.0.0 package verification is pending Freeze.
-- Package and installation (excluded files): 1.0.0 package verification is pending Freeze.
-- Package and installation (required documents): 1.0.0 package verification is pending Freeze.
 
+- None.
 ### Documentation review
 
 | Document | Check | Result |
