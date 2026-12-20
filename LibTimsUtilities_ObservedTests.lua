@@ -88,6 +88,13 @@ function lib.GetObservedTestDefinitions()
             expectedHud = expectedHud,
         }
     end
+    definitions[#definitions + 1] = {
+        id = "picker",
+        name = "Picker",
+        instructions = "Are you happy with the picker? Note issues on a fail.",
+        stopOnFailure = false,
+        manual = true,
+    }
     return definitions
 end
 
