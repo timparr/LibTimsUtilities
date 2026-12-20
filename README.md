@@ -1,12 +1,12 @@
 # LibTimsUtilities
 
-A standalone ESO utility library in development. Shared debug-panel work is
-separate; no consumer has acquired a new dependency.
+A standalone ESO utility library. Shared debug-panel work and consumer
+migrations are separate.
 
 ## Current state
 
-The utility implementation is under development and has not been accepted
-in-game or published. Version `0.1.0` is the agreed first-release candidate.
+The library is published on ESOUI. See `LibTimsUtilities.txt` for the checkout's
+version; consumer migrations have their own approval and verification gates.
 
 - [Specification](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/001 UtilityLibrary - Specification.md>)
 - [Implementation plan](<C:/git/ESOAddonDevelopment/AddOns/LibTimsUtilities/Current Plans/UtilityLibrary/002 UtilityLibrary - Implementation Plan.md>)
