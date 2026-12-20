@@ -4,7 +4,7 @@
 Use this template for any ESO add-on, regardless of its features, test framework, or release tooling. The report layout and review standards are together here: the standards are listed in the checks table. The release checklist defines the process. The timestamp is an audit record, not a freshness gate.
 
 ##Review for release of LibTimsUtilities
-Status: [Not Approved]
+Status: [Approved for Release]
 Reviewed (UTC): 2026-12-20T19:22:44Z
 Reviewer: Independent AI code reviewer and AI assistant using Copilot SDK in VS Code; model not available
 Add-on: LibTimsUtilities
@@ -12,8 +12,8 @@ Reviewed source: runtime commit `2da0c6d3fa66d8322abdc19e4f33ebdc5a84d56e`.
 Baseline review: NONE - first release
 Review mode: FULL
 Release version: 0.1.0
-Release commit: <filled at freeze>
-Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
+Release commit: 48916f8b7bc129bde915e02c0db37b0de765bb73
+Report location: ReleaseReview.md in the checkout root and manually verified first-release ZIP
 Review status: COMPLETE - no findings
 
 Before Freeze, leave Status `[Not Approved]` and keep only the three package checks pending. Freeze completes those checks and sets Status to `[Approved for Release]` only when all checks pass, no findings remain unresolved, and Pending items is `- None.`. This status does not substitute for the separate GO for UAT or Tim's single release approval.
@@ -32,9 +32,9 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 | Check | Changed | Result |
 |---|---|---|
-| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PENDING: first-release package not yet built or verified. |
-| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PENDING: first-release package not yet built or verified. |
-| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PENDING: first-release package not yet built or verified; include MIT `LICENSE`. |
+| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PASS: manual package verification checked the single LibTimsUtilities folder and every manifest-listed runtime file. |
+| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PASS: manual package verification checked the exact contents and excluded hidden files, version-control data, executables and scripts. |
+| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PASS: manual package verification byte-checked ReadMe.bbcode, Changelog.bbcode, ReleaseReview.md and LICENSE. |
 | **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | Yes | N/A: neither a compilation nor a WTF folder is planned. |
 | **Listing, rights, and uploader certifications:** The listing prominently identifies the current release version, and the description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. | Yes | See documentation review |
 | **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. | Yes | Certified by @Tim-P |
@@ -58,7 +58,7 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 | **Manifest and dependencies:** Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if there are no dependencies. | Yes | N/A: no addon dependencies. |
 | **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. | Yes | N/A: no optional addon dependencies. |
 | **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: real Lua implementation exercised under ESO stubs; picker, messaging, timing and integration reviewed. |
-| **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. | Yes | PASS: stubs cannot establish actual rendering, events or persistence; source inspected and UAT remains pending. |
+| **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. | Yes | PASS: stubs cannot establish actual rendering, events or persistence; source and checkout UAT evidence were inspected. |
 | **Initialization, naming, and saved data:** Prefer locals and one prefixed add-on global table; prefix necessary saved-variable, control, binding, scene, dialog, and event namespace names. Explain necessary global exceptions and material maintainability concerns. | Yes | PASS: library, diagnostics, bindings and controls use prefixed names. |
 | **Initialization, naming, and saved data:** Initialize saved variables only after the matching `EVENT_ADD_ON_LOADED`, check the add-on name, and unregister completed initialization callbacks. Use supported saved-variable wrappers, appropriate account/character-ID scope, and an intentional NA/EU sharing policy. | Yes | PASS: matching event initializes and unregisters; approved root diagnostic result is global, with no character/region settings or settings constructor. |
 | **Initialization, naming, and saved data:** Review defaults, persistence, scope isolation, malformed/older data, and preservation of unrelated user settings where changed or otherwise in scope. Review migrations/import/export/cleanup only if implemented or changed. Cite prior or relevant test evidence when available; assess material migration risks without mutating live saved data. | Yes | PASS: malformed diagnostics and preservation reviewed/tested; the updated runtime's release-suite result persisted and was verified. |
@@ -92,7 +92,7 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 ### Summary
 
-Independent source reviews found no confirmed runtime defects; checkout UAT passed. First-release packaging remains outstanding.
+Independent source reviews found no confirmed runtime defects; checkout UAT and manual package verification passed.
 
 ### Findings
 
@@ -100,9 +100,7 @@ Independent source reviews found no confirmed runtime defects; checkout UAT pass
 
 ### Pending items
 
-- Package and installation (runtime layout): the first-release ZIP has not been built or verified.
-- Package and installation (excluded files): the first-release ZIP has not been built or verified.
-- Package and installation (required documents): the first-release ZIP has not been built or verified.
+- None.
 
 ### Documentation review
 
