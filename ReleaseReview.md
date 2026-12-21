@@ -5,16 +5,16 @@ Use this template for any ESO add-on, regardless of its features, test framework
 
 ##Review for release of LibTimsUtilities
 Status: [Not Approved]
-Reviewed (UTC): 2026-12-21T10:06:59Z
+Reviewed (UTC): 2026-12-21T11:04:38Z
 Reviewer: AI assistant using Copilot SDK in VS Code; model not available
 Add-on: LibTimsUtilities
-Reviewed source: commit `d217b30` (runtime files and manifest; based on v1.0.0 source commit `0f85a5d3d3f302500cf18eb58759ffa1856041d2`)
+Reviewed source: commit `51bed55` (runtime files and manifest; based on v1.0.0 source commit `0f85a5d3d3f302500cf18eb58759ffa1856041d2`)
 Baseline review: approved `ReleaseReview.md` at v1.0.0, source release commit `0f85a5d3d3f302500cf18eb58759ffa1856041d2`, reviewed 2026-12-20T19:59:14Z
 Review mode: DELTA
 Release version: 1.1.0
 Release commit: <filled at freeze>
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
-Review status: INCOMPLETE
+Review status: COMPLETE - no findings
 
 Before Freeze, leave Status `[Not Approved]` and keep only the three package checks pending. Freeze completes those checks and sets Status to `[Approved for Release]` only when all checks pass, no findings remain unresolved, and Pending items is `- None.`. UAT is Tim's action step once preparation is complete; this status does not substitute for Tim's UAT observations or his single release approval.
 
@@ -54,10 +54,10 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 �
 | **Manifest and dependencies:** Use `.txt` for PC-only or `.addon` for console support, not both for the same add-on. The UTF-8 manifest has no BOM. Every line is at most 301 bytes; comment lines must also stay within 1,024 characters (the stricter byte limit still applies). | Yes | PASS: PC-only `.txt` manifest; UTF-8 without BOM and every line is within 301 bytes. |
 | **Manifest and dependencies:** Require `Title`, positive-integer `AddOnVersion`, `APIVersion` (one or two integer values), and the ESOUI/Minion `Version`. Directives use `## Name: value`; repeated directives are used only where supported. Required dependencies use space-separated `Name>=integer` entries; optional dependencies must not become required. | Yes | PASS: Title, APIVersion 101051, Version 1.1.0 and AddOnVersion 10100 are synchronized; no dependencies. |
 | **Manifest and dependencies:** Resolve every manifest/XML include relative to its containing file, confirm existence and intended load order, and inspect any variable expansion or special-folder usage. Assess platform-specific directives if present. | No | PASS: unchanged since the approved v1.0.0 review. |
-| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PENDING: runtime API value from checkout UAT not recorded; manifest APIVersion 101051 and no dependencies are verified. |
+| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PASS: checkout UAT observed runtime API 101051, matching manifest APIVersion 101051; no dependencies are declared. |
 | **Manifest and dependencies:** Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if there are no dependencies. | No | N/A: the manifest declares no dependencies. |
 | **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. | No | N/A: the manifest declares no optional dependencies. |
-| **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: 30/30 library tests and 14/14 tester integration tests exercise contract results, progress, stale attempts and failure handling. |
+| **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: 30/30 library tests, 14/14 tester integration tests, and 16 release-reader assertions cover contract results, progress, stale attempts, failure handling and result parsing. |
 | **Test discovery and coverage:** Note significant gaps or environmental limits that affect the review, and explain what source/integration paths were inspected instead. Recommend new tests only where justified by risk, not merely to satisfy a fixed checklist. | Yes | PASS: offline stubs do not prove ESO event delivery or UI rendering; these remain for checkout UAT. |
 | **Testing contract:** Assess the add-on against the [testing contract and review checklist](../ReviewTestingContract.md) and record the result and supporting evidence. | Yes | PASS: provider definitions, methods, per-review results, failure details and progress were checked against the contract and covered by tests. |
 | **Initialization, naming, and saved data:** Prefer locals and one prefixed add-on global table; prefix necessary saved-variable, control, binding, scene, dialog, and event namespace names. Explain necessary global exceptions and material maintainability concerns. | Yes | PASS: new provider methods and result keys use the existing library namespace and diagnostics root. |
@@ -76,15 +76,16 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 �
 ### Test results
 
 - 30/30 library synthetic tests and 14/14 tester harness tests passed; both use isolated Lua 5.1 runtimes
-- 5/5 unit tests passed; the Release Test Suite recorded 2/2 groups (unit suite and guided messaging) for 1.1.0, confirmed by Read-ReleaseSuiteResult.ps1 after reload.
-- UAT: PASS; runtime identity: 80306A36AD115389E5D2F0237A6DA6E4CF2440BDDF3F0AD0337FC6A04E2F8E32; Tim's functionality report: guided in-game checks covered event delivery, messaging visibility/readability, and picker interaction.
+- Release-reader tests passed 16 assertions.
+- Checkout UAT: 5/5 unit tests passed; the Release Test Suite recorded 2/2 groups (unit suite and guided messaging list) for 1.1.0, with no failures. Review ID: `1797850530-51840608-1`.
+- UAT: PASS; runtime identity: 8249B951608798C799DD03285A5BD65D79A3D70880F14F5EC28CBFE5863E7DDB; Tim's functionality report: he clicked Pass for the guided picker prompt asking him to select an icon and change its colour; runtime API 101051.
 
 After step 8 UAT passes, replace `PENDING` with `PASS` and retain this exact one-line format.
 -
 
 ### Summary
 
-The implementation passed independent code review, offline tests, and guided in-game UAT. Runtime API observation and Freeze package checks remain pending; this review is not approved for release.
+The implementation passed independent code review, offline tests, and guided in-game UAT. Runtime API 101051 was observed and matches the manifest. Only the three Freeze package checks remain; this review is not approved for release.
 
 ### Findings
 
@@ -95,7 +96,6 @@ The implementation passed independent code review, offline tests, and guided in-
 - **Package and installation:** intended add-on layout and runtime files — pending Freeze verification.
 - **Package and installation:** excluded files and package contents — pending Freeze verification.
 - **Package and installation:** required upload files and byte verification — pending Freeze verification.
-- **Manifest and dependencies:** runtime API observation — pending checkout UAT.
 
 ### Documentation review
 
@@ -103,7 +103,7 @@ The implementation passed independent code review, offline tests, and guided in-
 |---|---|---|
 | `Project/Publishing/Source Documents/ReadMe-Header.bbcode` | Does the listing header identify any required dependency (name and minimum version), and include the required AI disclosure when applicable? | PASS: AI disclosure is at the beginning; the manifest declares no dependencies. |
 | `Project/Publishing/Source Documents/ReadMe-Body.bbcode` | Is the feature overview accurate and up to date with the current implemented add-on? | PASS: Terminology updated as requested; the overview accurately describes the library, installation, and Release Test Suite. |
-| `Project/Publishing/Source Documents/Changelog.bbcode` | Does the changelog accurately cover all cumulative unreleased changes, with the newest version first? | PASS: 1.1.0 records the review-testing API/results/progress and guided messaging/picker integration. |
+| `Project/Publishing/Source Documents/Changelog.bbcode` | Does the changelog accurately cover all cumulative unreleased changes, with the newest version first? | PASS: 1.1.0 records review-testing progress with runtime API metadata and the guided messaging and manual icon-picker checks. |
 
 ### Version recommendation
 
@@ -112,7 +112,7 @@ Agreed 1.1.0: the release adds a backward-compatible review-testing API and prog
 ### Changes reviewed
 
 - `LibTimsUtilities.lua`: version declaration, diagnostics initialization, and review-test API setup.
-- `LibTimsUtilities_UnitTests.lua`: `RunReleaseUnitTests`, `reviewtests.TriggerUnitTests`, and `reviewtests.writeReviewProgress`.
-- `LibTimsUtilities_ObservedTests.lua`: `InitializeReviewTestData`, `reviewtests.SetRemote`, `reviewtests.TriggerUI`, `reviewtests.TriggerTestStep`, `reviewtests.onPass`, and `reviewtests.onFail`; observed-output capture and stale-attempt handling.
+- `LibTimsUtilities_UnitTests.lua`: `RunReleaseUnitTests`, `reviewtests.TriggerUnitTests`, and `reviewtests.writeReviewProgress`, including runtime API metadata.
+- `LibTimsUtilities_ObservedTests.lua`: `InitializeReviewTestData`, `reviewtests.SetRemote`, `reviewtests.TriggerUI`, `reviewtests.TriggerTestStep`, `reviewtests.onPass`, and `reviewtests.onFail`; observed-output capture, guided picker flow, and stale-attempt handling.
 - Examined the tester's provider registration, review-round setup, guided-test actions, and result aggregation as callers of this API.
-(verbatim): No other code changes were present and so they were not rechecked.
+- The W1/W2 runtime changes at commit `51bed55` were independently reviewed; no significant issues were found.
