@@ -101,6 +101,12 @@ local function ReviewTestEntries()
                         label = tests[1].instructions,
                         actions = { "run", "pass", "fail" },
                     },
+                    {
+                        stepNumber = 2,
+                        label = "In the picker, select an icon and change its colour. Did both actions work as expected?",
+                        actions = { "pass", "fail" },
+                        triggerId = "picker",
+                    },
                 },
             },
         },
@@ -131,6 +137,11 @@ function lib.InitializeReviewTestData()
     if releaseSuite.testReportsReviewId ~= nil
         and (type(releaseSuite.testReportsReviewId) ~= "string" or releaseSuite.testReportsReviewId == "") then
         d("LibTimsUtilities diagnostics testReportsReviewId is malformed; preserving it.")
+    end
+    if releaseSuite.testReportsApiVersion ~= nil
+        and (type(releaseSuite.testReportsApiVersion) ~= "number"
+            or releaseSuite.testReportsApiVersion % 1 ~= 0 or releaseSuite.testReportsApiVersion < 1) then
+        d("LibTimsUtilities diagnostics testReportsApiVersion is malformed; preserving it.")
     end
 end
 
@@ -276,9 +287,18 @@ function reviewtests.TriggerTestStep(reviewId, guidedTestId)
         guidedTestId = guidedTestId,
         listId = list.id,
         remote = remote,
-        state = "running",
+        state = step.triggerId and "opening-trigger" or "running",
     }
     activeAttempt = attempt
+    if step.triggerId then
+        local ok, failure = pcall(reviewtests.TriggerUI, step.triggerId)
+        if not ok then
+            attempt.state = "automatic-failure"
+            return reviewtests.onFail(reviewId, guidedTestId, "UI trigger failed: " .. tostring(failure))
+        end
+        attempt.state = "ready"
+        return true
+    end
     InstallObservationHooks()
     capturedOutputs = { chat = {}, hud = {}, watchTag = tests[1].watchTag }
 
@@ -383,7 +403,7 @@ function lib.GetObservedTestDefinitions()
     definitions[#definitions + 1] = {
         id = "picker",
         name = "Picker",
-        instructions = "Are you happy with the picker? Note issues on a fail.",
+        instructions = "In the picker, select an icon and change its colour. Did both actions work as expected?",
         stopOnFailure = false,
         manual = true,
     }

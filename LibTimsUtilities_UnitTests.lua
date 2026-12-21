@@ -179,8 +179,10 @@ local function ValidateReviewId(reviewId)
     assert(type(reviewId) == "string" and reviewId ~= "", "reviewId must be a non-empty string")
 end
 
-function reviewtests.writeReviewProgress(reviewId, passed, total)
+function reviewtests.writeReviewProgress(reviewId, apiVersion, passed, total)
     ValidateReviewId(reviewId)
+    assert(type(apiVersion) == "number" and apiVersion % 1 == 0 and apiVersion > 0,
+        "apiVersion must be a positive integer")
     assert(type(passed) == "number" and passed % 1 == 0 and passed >= 0,
         "passed must be a non-negative integer")
     assert(type(total) == "number" and total % 1 == 0 and total > 0 and passed <= total,
@@ -189,6 +191,7 @@ function reviewtests.writeReviewProgress(reviewId, passed, total)
     releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed",
         GetTimeStamp(), lib.Version, passed, total)
     releaseSuite.testReportsReviewId = reviewId
+    releaseSuite.testReportsApiVersion = apiVersion
 end
 
 function reviewtests.TriggerUnitTests(reviewId)
