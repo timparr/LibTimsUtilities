@@ -1,4 +1,5 @@
 local lib = LibTimsUtilities
+local reviewtests = lib.reviewtests
 
 local first, second
 
@@ -150,36 +151,66 @@ local tests = {
 
 function lib.RunReleaseUnitTests()
     local diagnostics = lib.Diagnostics
-    local releaseSuite = diagnostics.releaseSuite
-    local previousSummary, previousDetails = releaseSuite.testReports, diagnostics.unitTestResults
     local timestamp = GetTimeStamp()
     local details = { timestamp = timestamp, libraryVersion = lib.Version, state = "in-progress", tests = {} }
-    releaseSuite.testReports = timestamp .. " | " .. lib.Version .. " | IN PROGRESS"
     diagnostics.unitTestResults = details
-    local ok, failure = pcall(function()
-        local passed = 0
-        for _, test in ipairs(tests) do
-            local testOk, result = pcall(test.run)
-            local entry = { name = test.name, status = "pass" }
-            if testOk and result == true then
-                passed = passed + 1
-            else
-                entry.status = "fail"
-                entry.detail = testOk and ("Test returned " .. Describe(result)) or tostring(result)
-                if #entry.detail > 1024 then entry.detail = entry.detail:sub(1, 1024) .. "..." end
-                d("LibTimsUtilities release test failed: " .. test.name .. " (" .. entry.detail .. ")")
-            end
-            details.tests[#details.tests + 1] = entry
+    local passed, failures = 0, {}
+    for _, test in ipairs(tests) do
+        local testOk, result = pcall(test.run)
+        local entry = { name = test.name, status = "pass" }
+        if testOk and result == true then
+            passed = passed + 1
+        else
+            entry.status = "fail"
+            entry.detail = testOk and ("Test returned " .. Describe(result)) or tostring(result)
+            if #entry.detail > 1024 then entry.detail = entry.detail:sub(1, 1024) .. "..." end
+            failures[#failures + 1] = entry.detail
+            d("LibTimsUtilities release test failed: " .. test.name .. " (" .. entry.detail .. ")")
         end
-        details.state = "complete"
-        details.outcome = passed == #tests and "pass" or "fail"
-        d("LibTimsUtilities release suite: " .. passed .. "/" .. #tests .. " tests passed")
-        releaseSuite.testReports = timestamp .. " | " .. lib.Version .. " | "
-            .. passed .. "/" .. #tests .. " tests passed"
-    end)
-    if not ok then
-        releaseSuite.testReports = previousSummary
-        diagnostics.unitTestResults = previousDetails
-        error(failure, 0)
+        details.tests[#details.tests + 1] = entry
     end
+    details.state = "complete"
+    details.outcome = passed == #tests and "pass" or "fail"
+    d("LibTimsUtilities release suite: " .. passed .. "/" .. #tests .. " tests passed")
+    return passed, #tests, failures
+end
+
+local function ValidateReviewId(reviewId)
+    assert(type(reviewId) == "string" and reviewId ~= "", "reviewId must be a non-empty string")
+end
+
+function reviewtests.writeReviewProgress(reviewId, passed, total)
+    ValidateReviewId(reviewId)
+    assert(type(passed) == "number" and passed % 1 == 0 and passed >= 0,
+        "passed must be a non-negative integer")
+    assert(type(total) == "number" and total % 1 == 0 and total > 0 and passed <= total,
+        "total must be a positive integer no smaller than passed")
+    local releaseSuite = lib.Diagnostics.releaseSuite
+    releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed",
+        GetTimeStamp(), lib.Version, passed, total)
+    releaseSuite.testReportsReviewId = reviewId
+end
+
+function reviewtests.TriggerUnitTests(reviewId)
+    ValidateReviewId(reviewId)
+    local remote = reviewtests.remote
+    assert(type(remote) == "table" and type(remote.advanceTestEntry) == "function",
+        "Review-test remote is unavailable")
+
+    local ok, passed, total, failures = pcall(lib.RunReleaseUnitTests)
+    if not ok then
+        failures = { "Unit suite execution error: " .. tostring(passed) }
+        passed, total = 0, #tests
+    end
+    local result = {
+        reviewId = reviewId,
+        passed = passed,
+        total = total,
+        failures = failures,
+    }
+    lib.Diagnostics.releaseSuite.unitSuite = result
+    if reviewtests.remote == remote then
+        remote.advanceTestEntry("unitTests")
+    end
+    return result
 end

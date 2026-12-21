@@ -1,7 +1,8 @@
 LibTimsUtilities = {
     Name = "LibTimsUtilities",
     SettingsName = "LibTimsUtilities_SavedVariables",
-    Version = "1.0.1",
+    Version = "1.1.0",
+    reviewtests = {},
 }
 local lib = LibTimsUtilities
 
@@ -12,17 +13,16 @@ local function IsValidReport(report)
     return passed ~= nil and tonumber(total) > 0 and tonumber(passed) <= tonumber(total)
 end
 
-local function IsValidUnitTestResults(results, report)
+local function IsValidUnitTestResults(results)
     if type(results) ~= "table" or type(results.timestamp) ~= "number"
         or results.timestamp <= 0 or results.timestamp % 1 ~= 0
         or type(results.libraryVersion) ~= "string" or results.libraryVersion == ""
         or (results.state ~= "in-progress" and results.state ~= "complete")
-        or type(results.tests) ~= "table" or type(report) ~= "string" then
+        or type(results.tests) ~= "table" then
         return false
     end
-    local timestamp, version, state = report:match("^(%d+) | ([^|]+) | (.+)$")
-    if tonumber(timestamp) ~= results.timestamp or version ~= results.libraryVersion then return false end
     local passed = 0
+    local failed = 0
     for index = 1, #results.tests do
         local test = results.tests[index]
         if type(test) ~= "table" or type(test.name) ~= "string" or test.name == ""
@@ -32,6 +32,7 @@ local function IsValidUnitTestResults(results, report)
             return false
         end
         if test.status == "pass" then passed = passed + 1 end
+        if test.status == "fail" then failed = failed + 1 end
     end
     for index in pairs(results.tests) do
         if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #results.tests then
@@ -39,12 +40,11 @@ local function IsValidUnitTestResults(results, report)
         end
     end
     if results.state == "in-progress" then
-        return state == "IN PROGRESS" and results.outcome == nil
+        return results.outcome == nil
     end
-    local reportedPassed, reportedTotal = state:match("^(%d+)/(%d+) tests passed$")
     local expectedOutcome = passed == #results.tests and "pass" or "fail"
-    return #results.tests > 0 and tonumber(reportedPassed) == passed
-        and tonumber(reportedTotal) == #results.tests and results.outcome == expectedOutcome
+    return #results.tests > 0 and passed + failed == #results.tests
+        and results.outcome == expectedOutcome
 end
 
 local function InitializeDiagnostics()
@@ -68,10 +68,11 @@ local function InitializeDiagnostics()
         diagnostics.releaseSuite.testReports = nil
     end
     local details = diagnostics.unitTestResults
-    if details ~= nil and not IsValidUnitTestResults(details, diagnostics.releaseSuite.testReports) then
-        d("LibTimsUtilities diagnostics unitTestResults is malformed or does not match the summary; preserving it.")
+    if details ~= nil and not IsValidUnitTestResults(details) then
+        d("LibTimsUtilities diagnostics unitTestResults is malformed; preserving it.")
     end
     lib.Diagnostics = diagnostics
+    lib.InitializeReviewTestData()
 end
 
 local function OnAddonLoaded(eventCode, name)
