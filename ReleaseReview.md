@@ -5,7 +5,7 @@ Use this template for any ESO add-on, regardless of its features, test framework
 
 ##Review for release of LibTimsUtilities
 Status: [Not Approved]
-Reviewed (UTC): 2026-12-21T11:04:38Z
+Reviewed (UTC): 2026-12-21T11:24:04Z
 Reviewer: AI assistant using Copilot SDK in VS Code; model not available
 Add-on: LibTimsUtilities
 Reviewed source: commit `51bed55` (runtime files and manifest; based on v1.0.0 source commit `0f85a5d3d3f302500cf18eb58759ffa1856041d2`)
@@ -75,9 +75,11 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 ### Test results
 
-- 30/30 library synthetic tests and 14/14 tester harness tests passed; both use isolated Lua 5.1 runtimes
+- 30/30 synthetic tests passed
+- 14/14 tester harness tests passed using an isolated Lua 5.1 runtime
 - Release-reader tests passed 16 assertions.
-- Checkout UAT: 5/5 unit tests passed; the Release Test Suite recorded 2/2 groups (unit suite and guided messaging list) for 1.1.0, with no failures. Review ID: `1797850530-51840608-1`.
+- 5/5 user driven unit tests passed
+- Checkout UAT: the Release Test Suite recorded 2/2 groups (unit suite and guided messaging list) for 1.1.0, with no failures. Review ID: `1797850530-51840608-1`.
 - UAT: PASS; runtime identity: 8249B951608798C799DD03285A5BD65D79A3D70880F14F5EC28CBFE5863E7DDB; Tim's functionality report: he clicked Pass for the guided picker prompt asking him to select an icon and change its colour; runtime API 101051.
 
 After step 8 UAT passes, replace `PENDING` with `PASS` and retain this exact one-line format.
