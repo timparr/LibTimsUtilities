@@ -5,7 +5,7 @@ Use this template for any ESO add-on, regardless of its features, test framework
 
 ##Review for release of LibTimsUtilities
 Status: [Not Approved]
-Reviewed (UTC): 2026-12-21T11:24:04Z
+Reviewed (UTC): 2026-12-21T11:25:06Z
 Reviewer: AI assistant using Copilot SDK in VS Code; model not available
 Add-on: LibTimsUtilities
 Reviewed source: commit `51bed55` (runtime files and manifest; based on v1.0.0 source commit `0f85a5d3d3f302500cf18eb58759ffa1856041d2`)
@@ -95,9 +95,9 @@ The implementation passed independent code review, offline tests, and guided in-
 
 ### Pending items
 
-- **Package and installation:** intended add-on layout and runtime files — pending Freeze verification.
-- **Package and installation:** excluded files and package contents — pending Freeze verification.
-- **Package and installation:** required upload files and byte verification — pending Freeze verification.
+- Package and installation (intended add-on layout and runtime files): pending Freeze verification.
+- Package and installation (excluded files and package contents): pending Freeze verification.
+- Package and installation (required upload files and byte verification): pending Freeze verification.
 
 ### Documentation review
 
