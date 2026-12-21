@@ -188,10 +188,25 @@ function reviewtests.writeReviewProgress(reviewId, apiVersion, passed, total)
     assert(type(total) == "number" and total % 1 == 0 and total > 0 and passed <= total,
         "total must be a positive integer no smaller than passed")
     local releaseSuite = lib.Diagnostics.releaseSuite
-    releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed",
+    assert(releaseSuite.testReportsReviewId == reviewId,
+        "Review progress ID does not match the active report")
+    assert(type(releaseSuite.testReports) == "string"
+        and releaseSuite.testReports:match("| IN PROGRESS$"),
+        "Review progress is not in progress")
+    assert(releaseSuite.testReportsApiVersion == apiVersion,
+        "Review progress API version does not match the active report")
+    releaseSuite.testReports = string.format("%d | %s | %d/%d tests passed | COMPLETE",
         GetTimeStamp(), lib.Version, passed, total)
+end
+
+function reviewtests.beginReviewProgress(reviewId, apiVersion)
+    ValidateReviewId(reviewId)
+    assert(type(apiVersion) == "number" and apiVersion % 1 == 0 and apiVersion > 0,
+        "apiVersion must be a positive integer")
+    local releaseSuite = lib.Diagnostics.releaseSuite
     releaseSuite.testReportsReviewId = reviewId
     releaseSuite.testReportsApiVersion = apiVersion
+    releaseSuite.testReports = string.format("%d | %s | IN PROGRESS", GetTimeStamp(), lib.Version)
 end
 
 function reviewtests.TriggerUnitTests(reviewId)

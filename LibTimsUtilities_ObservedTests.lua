@@ -86,7 +86,19 @@ local function IsValidReviewResult(result)
             return false
         end
     end
+    if result.nextStepNumber ~= nil
+        and (type(result.nextStepNumber) ~= "number" or result.nextStepNumber % 1 ~= 0
+            or result.nextStepNumber < 1) then
+        return false
+    end
     return #result.failures <= result.total - result.passed
+end
+
+local function IsValidGuidedResult(result, list)
+    if not IsValidReviewResult(result) or result.total ~= #list.guidedTests then return false end
+    return result.nextStepNumber == nil
+        or (result.nextStepNumber <= #list.guidedTests + 1
+            and result.nextStepNumber - 1 == result.passed + #result.failures)
 end
 
 local function ReviewTestEntries()
@@ -118,20 +130,26 @@ end
 
 function lib.InitializeReviewTestData()
     local releaseSuite = lib.Diagnostics.releaseSuite
-    releaseSuite.testEntries = ReviewTestEntries()
-    if type(releaseSuite.guidedTestLists) ~= "table" then
-        if releaseSuite.guidedTestLists ~= nil then
-            d("LibTimsUtilities diagnostics guidedTestLists are malformed; replacing that field.")
-        end
+    local entries = ReviewTestEntries()
+    releaseSuite.testEntries = entries
+    if releaseSuite.guidedTestLists == nil then
         releaseSuite.guidedTestLists = {}
-    else
-        for id, result in pairs(releaseSuite.guidedTestLists) do
-            if type(id) ~= "string" or id == "" or not IsValidReviewResult(result) then
-                d("LibTimsUtilities diagnostics contain a malformed guided test result; preserving it.")
-            end
+    elseif type(releaseSuite.guidedTestLists) ~= "table" then
+        d("LibTimsUtilities diagnostics guidedTestLists are malformed; preserving the saved value.")
+        return
+    end
+    local listsById = {}
+    for _, list in ipairs(entries.guidedTestLists) do
+        listsById[list.id] = list
+    end
+    for id, result in pairs(releaseSuite.guidedTestLists) do
+        local list = listsById[id]
+        if type(id) ~= "string" or id == "" or not list or not IsValidGuidedResult(result, list) then
+            d("LibTimsUtilities diagnostics contain a malformed guided test result; preserving it.")
         end
     end
-    if releaseSuite.unitSuite ~= nil and not IsValidReviewResult(releaseSuite.unitSuite) then
+    if releaseSuite.unitSuite ~= nil
+        and (not IsValidReviewResult(releaseSuite.unitSuite) or releaseSuite.unitSuite.nextStepNumber ~= nil) then
         d("LibTimsUtilities diagnostics unitSuite is malformed; preserving it.")
     end
     if releaseSuite.testReportsReviewId ~= nil
@@ -236,11 +254,19 @@ local function SaveGuidedResult(attempt, passed, failure)
     local results = lib.Diagnostics.releaseSuite.guidedTestLists
     local result = results[attempt.listId]
     assert(result.reviewId == attempt.reviewId, "Guided result review ID changed during a run")
-    if passed then
-        result.passed = result.passed + 1
-    else
-        result.failures[#result.failures + 1] = failure
-    end
+    assert(IsValidReviewResult(result) and result.nextStepNumber == attempt.stepNumber,
+        "Guided result cursor changed during a run")
+    local failures = {}
+    for index, detail in ipairs(result.failures) do failures[index] = detail end
+    local nextPassed = result.passed
+    if passed then nextPassed = nextPassed + 1 else failures[#failures + 1] = failure end
+    results[attempt.listId] = {
+        reviewId = result.reviewId,
+        passed = nextPassed,
+        total = result.total,
+        failures = failures,
+        nextStepNumber = attempt.stepNumber + 1,
+    }
     attempt.recorded = true
     activeAttempt = nil
     attempt.remote.advanceTestEntry(attempt.guidedTestId)
@@ -276,16 +302,27 @@ function reviewtests.TriggerTestStep(reviewId, guidedTestId)
     end
 
     local results = lib.Diagnostics.releaseSuite.guidedTestLists
+    assert(type(results) == "table", "Guided test results are malformed")
+    local existing = results[list.id]
+    if existing ~= nil then
+        assert(IsValidGuidedResult(existing, list),
+            "Guided test result is malformed; preserve and repair the saved data before testing")
+    end
     if step.stepNumber == 1 then
-        results[list.id] = { reviewId = reviewId, passed = 0, total = #list.guidedTests, failures = {} }
-    elseif not results[list.id] or results[list.id].reviewId ~= reviewId then
-        results[list.id] = { reviewId = reviewId, passed = 0, total = #list.guidedTests, failures = {} }
+        results[list.id] = {
+            reviewId = reviewId, passed = 0, total = #list.guidedTests, failures = {}, nextStepNumber = 1,
+        }
+    else
+        assert(existing ~= nil and existing.reviewId == reviewId
+            and existing.nextStepNumber == step.stepNumber,
+            "Guided test result does not match the active review cursor")
     end
 
     local attempt = {
         reviewId = reviewId,
         guidedTestId = guidedTestId,
         listId = list.id,
+        stepNumber = step.stepNumber,
         remote = remote,
         state = step.triggerId and "opening-trigger" or "running",
     }
