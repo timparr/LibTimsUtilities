@@ -27,8 +27,19 @@ Consumers register a friendly name and a debug-setting getter with
 consumers share one message limiter; debug settings remain consumer-owned.
 `GetRateLimitHitCount(token)` returns that registration's runtime count of
 messages affected by the shared limiter. Synthetic captures do not increment it.
-Formatting, geometry and markup helpers are called directly. The icon picker
-takes a caller-provided anchor and title; timing contexts are independent.
+The functions are in groups: `Messages`, `Text`, `Geometry`, `Interactions` and
+`IconPicker`. `RegisterAddon`, `DisplayName`, `CreateTimer`, `ValuesEqual` and
+`RegisterConfirmation` have no group. The names from before the groups still work
+for now; `OldNames.lua` lists them. The icon picker takes a caller-provided anchor
+and title; timing contexts are independent.
+
+- `Text.Clean(text)` removes outer spaces and control characters, and
+  `Text.Shorten(text, characterCount)` never cuts inside a UTF-8 character.
+- `ValuesEqual(left, right)` compares values, and tables by their contents.
+- `RegisterConfirmation(name, options)` registers a confirmation window;
+  `Dialogs.lua` lists the options. The addon opens it with the game's own call.
+- `Interactions.GetActive()` returns `Interactions.Bank`, `.Store`, `.Fence`,
+  `.Inventory` or nil. More answers can come later, so compare with known ones.
 
 The release suite includes synthetic duplicate, burst and destination checks.
 The private tester can also run guided checks of actual chat and screen output;
