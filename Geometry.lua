@@ -25,11 +25,12 @@ end
 -- Works out where a dropped panel should land, and returns its x and y. If nothing fits, it stays where it was dropped.
 -- A panel that covers others moves clear of them, however far that is. Otherwise it snaps next to another panel, or
 -- in line with it, within the distance.
---   panels                     the rectangles of the other panels
---   keepFree                   rectangles that the panel may not land on
+--   panels                     the rectangles of the other panels, without the dropped one
+--   keepFree                   rectangles that the panel may not land on, also without the dropped one
 --   screenWidth, screenHeight  the size of the screen
 --   distance                   how far the panel may snap
---   gap                        the space to leave between two panels
+--   gap                        the space to leave between two panels; keep it above 0, as rounding can make panels
+--                              overlap without a gap, and then the panel doesn't snap
 function lib.Geometry.SnapPanel(dropped, options)
     ValidateRectangle(dropped)
     assert(type(options) == "table" and type(options.panels) == "table" and type(options.keepFree) == "table",
