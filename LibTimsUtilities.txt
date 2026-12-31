@@ -15,6 +15,7 @@ OldNames.lua
 Tables.lua
 Dialogs.lua
 Interactions.lua
+RefreshQueue.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua
