@@ -78,12 +78,16 @@ function lib.Text.PrepareWildcards(patterns)
     return prepared
 end
 
+-- An addon often checks one text against many lists of patterns in a row. Remembering the last text saves
+-- making it lower case each time, which took about half the time of such a scan.
+local lastText, lastLowerText
+
 -- Returns whether the text fits at least one of the patterns that PrepareWildcards returned.
 function lib.Text.MatchesWildcards(text, prepared)
     assert(type(text) == "string" and type(prepared) == "table", "Expected text and prepared patterns")
-    local lowerText = text:lower()
+    if text ~= lastText then lastText, lastLowerText = text, text:lower() end
     for _, pattern in ipairs(prepared) do
-        if lowerText:find(pattern) then return true end
+        if lastLowerText:find(pattern) then return true end
     end
     return false
 end
