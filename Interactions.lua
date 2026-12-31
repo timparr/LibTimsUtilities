@@ -19,7 +19,9 @@ EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_CLOSE_STORE, function() is
 function interactions.GetActive()
     if IsGuildBankOpen() then return nil end
     if IsBankOpen() then return interactions.Bank end
-    if isFenceOpen or SCENE_MANAGER:IsShowing("fence_keyboard") then return interactions.Fence end
+    if SCENE_MANAGER:IsShowing("fence_keyboard") or isFenceOpen and SCENE_MANAGER:IsShowing("gamepad_store") then
+        return interactions.Fence
+    end
     if GetInteractionType() == INTERACTION_VENDOR
         and (SCENE_MANAGER:IsShowing("store") or SCENE_MANAGER:IsShowing("gamepad_store")) then
         return interactions.Store

@@ -1,6 +1,7 @@
 local lib = LibTimsUtilities
 
 -- Compares two values, and tables by their contents. Tables that contain themselves aren't supported.
+-- The game's ZO_DeepAcyclicTableCompare raises an error when the same inner table appears twice, and needs a limit.
 function lib.ValuesEqual(left, right)
     if type(left) ~= type(right) then return false end
     if type(left) ~= "table" then return left == right end

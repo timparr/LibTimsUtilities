@@ -12,7 +12,7 @@ end
 --   confirmText  the name of the button that does it
 --   onConfirm    function(data) for that button
 --   declineText  optional: the name of the other button, "Cancel" without it
---   onDecline    optional: function(data) for the other button
+--   onDecline    optional: function(data) for the other button. It doesn't run when the window closes in another way.
 function lib.RegisterConfirmation(name, options)
     assert(type(name) == "string" and name ~= "", "A confirmation window requires a name")
     assert(type(options) == "table", "A confirmation window requires options")
