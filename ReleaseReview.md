@@ -4,7 +4,7 @@
 Use this template for any ESO add-on, regardless of its features, test framework, or release tooling. The report layout and review standards are together here: the standards are listed in the checks table. The release checklist defines the process. The timestamp is an audit record, not a freshness gate.
 
 ##Review for release of LibTimsUtilities
-Status: [Not Approved]
+Status: [Approved for Release]
 Reviewed (UTC): 2026-12-31T17:52:00Z
 Reviewer: Claude Code, model Claude Opus 5.6
 Add-on: LibTimsUtilities
@@ -12,7 +12,7 @@ Reviewed source: commit `aa0b35f0f52d746de341d16340f187ee9e12c1b4` (runtime file
 Baseline review: approved `ReleaseReview.md` at v1.1.0, source release commit `d03a58e4672c5cce9c1e81d8c3dc4b8aa2fe68b2`, reviewed 2026-12-21T11:25:06Z
 Review mode: DELTA
 Release version: 1.2.0
-Release commit: <filled at freeze>
+Release commit: b53898b797269bb057278bae85ddbd0d48a4cac1
 Report location: ReleaseReview.md in the checkout root; Freeze packages the completed review
 Review status: COMPLETE - no findings
 
@@ -32,9 +32,9 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 
 | Check | Changed | Result |
 |---|---|---|
-| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PENDING: Freeze |
-| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PENDING: Freeze |
-| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PENDING: Freeze |
+| **Package and installation:** Confirm the intended top-level add-on folder(s), matching manifest basenames, and every required runtime file at its intended path; Freeze verifies the release-named folder and manifest-listed files are included exactly once. | Yes | PASS: Freeze verified the single LibTimsUtilities/ folder and required runtime files. |
+| **Package and installation:** Exclude executables unless a documented ESOUI exception permits them; Freeze checks that hidden paths, version-control files, executables, and scripts are absent from the package. | Yes | PASS: Freeze verified hidden paths, version-control files, executables, scripts, and unrelated files are absent. |
+| **Package and installation:** Required upload files are the ReadMe, Changelog, and ZIP file; Freeze verifies `ReadMe.bbcode`, `Changelog.bbcode`, and `ReleaseReview.md` are included and byte-verified in the ZIP. | Yes | PASS: Freeze verified ReadMe.bbcode, Changelog.bbcode, and ReleaseReview.md are present and byte-verified. |
 | **Package and installation:** If this is a compilation, list all included add-ons in the description. If a WTF folder is included, replace personal information with generic information and inspect the submitted copy. | No | N/A: this is not a compilation and no WTF folder is included. |
 | **Listing, rights, and uploader certifications:** The description accurately explains the submitted functionality and installation, lists every required dependency at or near the beginning, and uses English where practical. Update details belong in the Changelog, not in place of the description. For console-only releases, state platform support in the name and description. | Yes | See documentation review |
 | **Listing, rights, and uploader certifications:** Record the author's assertion that the submitted files are free of viruses, trojans, spyware, malware, and worms to their knowledge; include ToS/Add-on Terms conformity in the single consolidated confirmation if not already supplied. | Yes | Certified by @Tim-P |
@@ -93,16 +93,15 @@ After step 8 UAT passes, replace `PENDING` with `PASS` and retain this exact one
 
 The source review found no open problems, and all offline tests pass. The Release Test Suite passed in the game with runtime API 101051. Only the three package checks of Freeze remain.
 
-### Findings
+
+Final package verification passed.### Findings
 
 - No findings identified in the assessed scope.
 
 ### Pending items
 
-- Package and installation (folder and files): Freeze.
-- Package and installation (excluded files): Freeze.
-- Package and installation (required upload files): Freeze.
 
+- None.
 ### Documentation review
 
 | Document | Check | Result |
