@@ -12,6 +12,7 @@ Messages.lua
 Formatting.lua
 Geometry.lua
 OldNames.lua
+Tables.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua

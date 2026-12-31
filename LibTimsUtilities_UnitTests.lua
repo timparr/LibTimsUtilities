@@ -124,6 +124,8 @@ end
 local function TestFormatting()
     Expect(lib.Text.FormatTime(61), "1m 1s", "FormatTime(61)")
     Expect(lib.Text.FormatBigNumber(1000000), "1.00m", "FormatBigNumber(1000000)")
+    Expect(lib.Text.Clean(" \t caf\195\169|\1 "), "caf\195\169|", "Clean")
+    Expect(lib.Text.Shorten("caf\195\169s", 4), "caf\195\169", "Shorten to 4 characters")
     Expect(lib.Geometry.Clamp(12, 5, 10), 5, "Clamp(12, 5, 10)")
     return true
 end

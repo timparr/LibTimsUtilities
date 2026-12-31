@@ -34,3 +34,25 @@ end
 function lib.Text.EscapeEsoMarkup(text)
     return text:gsub("|", "||")
 end
+
+-- Removes the spaces at both ends, then the control characters. "|" stays: see EscapeEsoMarkup.
+function lib.Text.Clean(text)
+    assert(type(text) == "string", "Expected text")
+    return (text:match("^%s*(.-)%s*$"):gsub("[%z\1-\31\127]", ""))
+end
+
+-- Returns at most characterCount characters from the start, and never part of a UTF-8 character.
+function lib.Text.Shorten(text, characterCount)
+    assert(type(text) == "string" and type(characterCount) == "number", "Expected text and a number of characters")
+    local byteIndex, count = 1, 0
+    while byteIndex <= #text and count < characterCount do
+        local firstByte = text:byte(byteIndex)
+        local byteCount = firstByte >= 0xF0 and 4
+            or firstByte >= 0xE0 and 3
+            or firstByte >= 0xC0 and 2
+            or 1
+        byteIndex = byteIndex + byteCount
+        count = count + 1
+    end
+    return text:sub(1, byteIndex - 1)
+end
