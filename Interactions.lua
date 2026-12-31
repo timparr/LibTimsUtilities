@@ -10,7 +10,7 @@ lib.Interactions = interactions
 
 -- With a gamepad, a fence and a store share one window. Only the game's events tell them apart.
 local isFenceOpen = false
-local EVENT_NAMESPACE = lib.Name .. "_Interactions"
+local EVENT_NAMESPACE = "LibTimsUtilities_Interactions"
 EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_OPEN_FENCE, function() isFenceOpen = true end)
 EVENT_MANAGER:RegisterForEvent(EVENT_NAMESPACE, EVENT_CLOSE_STORE, function() isFenceOpen = false end)
 
