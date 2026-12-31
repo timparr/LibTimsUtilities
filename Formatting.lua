@@ -21,14 +21,18 @@ function lib.Text.FormatTime(seconds)
     return string.format("%dm %ds", minutes, remaining)
 end
 
+local function RemoveTrailingZeros(number)
+    return (number:gsub("%.?0+$", ""))
+end
+
 function lib.Text.FormatBigNumber(value)
     if not value then return "0" end
-    if value >= 1000000 then
-        return string.format("%.2fm", value / 1000000):gsub("0+$", ""):gsub("%.$", "")
-    elseif value >= 1000 then
-        return string.format("%.1fk", value / 1000):gsub("%.0+", "")
+    if value < 1000 then return tostring(value) end
+    if value < 1000000 then
+        local thousands = string.format("%.1f", value / 1000)
+        if thousands ~= "1000.0" then return RemoveTrailingZeros(thousands) .. "k" end
     end
-    return tostring(value)
+    return RemoveTrailingZeros(string.format("%.2f", value / 1000000)) .. "m"
 end
 
 function lib.Text.EscapeEsoMarkup(text)
