@@ -13,6 +13,8 @@ Formatting.lua
 Geometry.lua
 OldNames.lua
 Tables.lua
+Dialogs.lua
+Interactions.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua
