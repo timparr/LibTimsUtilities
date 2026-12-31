@@ -54,7 +54,7 @@ For an author-accepted finding, use one line in Findings in the form `- **F-1 â€
 | **Manifest and dependencies:** Use `.txt` for PC-only or `.addon` for console support, not both for the same add-on. The UTF-8 manifest has no BOM. Every line is at most 301 bytes; comment lines must also stay within 1,024 characters (the stricter byte limit still applies). | Yes | PASS: PC-only `.txt` manifest; UTF-8 without BOM, and its longest line has 79 bytes. |
 | **Manifest and dependencies:** Require `Title`, positive-integer `AddOnVersion`, `APIVersion` (one or two integer values), and the ESOUI/Minion `Version`. Directives use `## Name: value`; repeated directives are used only where supported. Required dependencies use space-separated `Name>=integer` entries; optional dependencies must not become required. | Yes | PASS: Title, APIVersion 101051, Version 1.2.0 and AddOnVersion 10200 are present and match the runtime version; no dependencies. |
 | **Manifest and dependencies:** Resolve every manifest/XML include relative to its containing file, confirm existence and intended load order, and inspect any variable expansion or special-folder usage. Layout files use only attributes that ESO has. Assess platform-specific directives if present. | Yes | PASS: every listed file exists. `OldNames.lua` loads after the files whose functions it names, and the other new files need only `LibTimsUtilities.lua`. The automatic ESOUI rules check found no unknown layout attributes. |
-| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PENDING: the Release Test Suite in the game records the runtime API; the manifest declares 101051, the same as the approved v1.1.0. |
+| **Manifest and dependencies:** Check the manifest's `APIVersion` and dependency declarations against available source/local evidence. Record runtime API and installed-dependency versions during the step 8 checkout test round when available. Do not claim a runtime version was observed without evidence or infer newest published versions from local files. | Yes | PASS: the test round in the game recorded runtime API 101051, the same as the manifest; no dependencies are declared. |
 | **Manifest and dependencies:** Every library that the code uses is in the manifest. Look at the code for this, as a library can add functions under names without its own, as LibCustomMenu does with `AddCustomMenuItem`. Check dependency minimums and relevant fixes or obsolete bundled-library/LibStub patterns from available evidence. Mark N/A if the code uses no library. | Yes | N/A: the code uses no library, which the automatic ESOUI rules check confirms. |
 | **Manifest and dependencies:** For optional dependencies, inspect absence guards. Test loading during checkout UAT when needed and record it. Mark N/A if there are no optional dependencies. | No | N/A: the manifest declares no optional dependencies. |
 | **Test discovery and coverage:** Identify existing test coverage relevant to changed or specifically risky behavior, and distinguish real implementation coverage from mocks or mirrored expectations. Tests are supplementary evidence; do not require execution of unrelated tests or a new suite just to satisfy this checklist. | Yes | PASS: 65/65 offline tests run the real library files with stand-ins for the game. The functions taken over from InventoryCompanion were compared with its earlier code over thousands of made-up cases. InventoryCompanion (615/615), QuestBlocker (87/87) and the private test addon (29/29) pass with this version. |
@@ -82,15 +82,16 @@ trigger alone do not establish a human observation. Record only relevant
 behavior or environment differences not covered by passing guided tests.
 
 - 65/65 synthetic tests passed
-- PENDING user driven unit tests, until the Release Test Suite runs in the checkout
-- UAT: PENDING; runtime identity: <64-hex SHA256>; <Tim's actual functionality report>
+- 5/5 user driven unit tests passed
+- Release Test Suite in the game: 2/2 groups passed (unit tests, and guided messages and icon picker) for 1.2.0. Review ID: `1798741859-353523437-1`.
+- UAT: PASS; runtime identity: C908FD295D1C508642955C74FD04218545D9AA3F2653E1AEA7CB71B63430C5F1; Tim pressed Pass for both guided checks: the chat and screen messages are readable and don't overlap, and choosing an icon and changing its colour in the picker work; runtime API 101051.
 
 After step 8 UAT passes, replace `PENDING` with `PASS` and retain this exact one-line format.
 -
 
 ### Summary
 
-The source review found no open problems, and all offline tests pass. The Release Test Suite in the game, the package checks and the release approval are still to come.
+The source review found no open problems, and all offline tests pass. The Release Test Suite passed in the game with runtime API 101051. Only the three package checks of Freeze remain.
 
 ### Findings
 
