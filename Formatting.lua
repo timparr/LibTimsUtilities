@@ -60,3 +60,30 @@ function lib.Text.Shorten(text, characterCount)
     end
     return text:sub(1, byteIndex - 1)
 end
+
+-- Prepares patterns for MatchesWildcards, once for many texts. Empty patterns are left out.
+-- "*" stands for any text, also none. A pattern with "*" has to fit the whole text, and one without it can be
+-- anywhere in the text. Every other character stands for itself, and capitals don't matter.
+function lib.Text.PrepareWildcards(patterns)
+    assert(type(patterns) == "table", "Expected a list of patterns")
+    local prepared = {}
+    for _, pattern in ipairs(patterns) do
+        assert(type(pattern) == "string", "Expected a pattern")
+        if pattern ~= "" then
+            local escaped = pattern:lower():gsub("[%^%$%(%)%%%.%[%+%-%?]", "%%%0")
+            if escaped:find("*", 1, true) then escaped = "^" .. escaped:gsub("%*", ".*") .. "$" end
+            prepared[#prepared + 1] = escaped
+        end
+    end
+    return prepared
+end
+
+-- Returns whether the text fits at least one of the patterns that PrepareWildcards returned.
+function lib.Text.MatchesWildcards(text, prepared)
+    assert(type(text) == "string" and type(prepared) == "table", "Expected text and prepared patterns")
+    local lowerText = text:lower()
+    for _, pattern in ipairs(prepared) do
+        if lowerText:find(pattern) then return true end
+    end
+    return false
+end
