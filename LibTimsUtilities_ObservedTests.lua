@@ -40,31 +40,31 @@ local tests = {
         stopOnFailure = false,
         steps = {
             { 0, function()
-                lib.UserMessage(first, "1 - Normal chat [LTU-MSG]", "2 - Small white [LTU-MSG]")
-                lib.UserWarning(first, "3 - Warning chat [LTU-MSG]", "4 - Small yellow [LTU-MSG]")
+                lib.Messages.UserMessage(first, "1 - Normal chat [LTU-MSG]", "2 - Small white [LTU-MSG]")
+                lib.Messages.UserWarning(first, "3 - Warning chat [LTU-MSG]", "4 - Small yellow [LTU-MSG]")
             end },
-            { 1500, function() lib.ShowAlertSmall("|cFFFFFF5 - Small white [LTU-MSG]|r") end },
-            { 3000, function() lib.ShowAlertSmall("|cFFFFFFWait...|r") end },
+            { 1500, function() lib.Messages.ShowAlertSmall("|cFFFFFF5 - Small white [LTU-MSG]|r") end },
+            { 3000, function() lib.Messages.ShowAlertSmall("|cFFFFFFWait...|r") end },
             { 4501, function()
-                lib.UserError(first, "6 - Error chat [LTU-MSG]", "7 - Small red [LTU-MSG]")
-                lib.DebugMessage(first, "8 - Debug chat [LTU-MSG]", "9 - Small white, red DEBUG [LTU-MSG]")
-                lib.DebugMessage(second, "19 - SHOULD NOT APPEAR: other debug chat [LTU-MSG]",
+                lib.Messages.UserError(first, "6 - Error chat [LTU-MSG]", "7 - Small red [LTU-MSG]")
+                lib.Messages.DebugMessage(first, "8 - Debug chat [LTU-MSG]", "9 - Small white, red DEBUG [LTU-MSG]")
+                lib.Messages.DebugMessage(second, "19 - SHOULD NOT APPEAR: other debug chat [LTU-MSG]",
                     "20 - SHOULD NOT APPEAR: other debug HUD [LTU-MSG]")
                 debugFirst = false
-                lib.DebugMessage(first, "21 - SHOULD NOT APPEAR: disabled debug chat [LTU-MSG]",
+                lib.Messages.DebugMessage(first, "21 - SHOULD NOT APPEAR: disabled debug chat [LTU-MSG]",
                     "22 - SHOULD NOT APPEAR: disabled debug HUD [LTU-MSG]")
             end },
-            { 6001, function() lib.ShowAlertMedium("|cFFFFFF10 - Medium white [LTU-MSG]|r") end },
-            { 7501, function() lib.ShowAlertSmall("|cFFFFFFWait...|r") end },
+            { 6001, function() lib.Messages.ShowAlertMedium("|cFFFFFF10 - Medium white [LTU-MSG]|r") end },
+            { 7501, function() lib.Messages.ShowAlertSmall("|cFFFFFFWait...|r") end },
             { 9002, function()
-                lib.UserMessage(duplicateDebugFirst, "Duplicate [LTU-MSG]", "12 - Small white [LTU-MSG]")
-                lib.UserMessage(duplicateDebug, "Duplicate [LTU-MSG]", "14 - Small orange [LTU-MSG]")
+                lib.Messages.UserMessage(duplicateDebugFirst, "Duplicate [LTU-MSG]", "12 - Small white [LTU-MSG]")
+                lib.Messages.UserMessage(duplicateDebug, "Duplicate [LTU-MSG]", "14 - Small orange [LTU-MSG]")
             end },
-            { 10502, function() lib.ShowAlertLarge("|cFFFFFF15 - Large white [LTU-MSG]|r") end },
-            { 12002, function() lib.ShowAlertSmall("|cFFFFFFWait...|r") end },
+            { 10502, function() lib.Messages.ShowAlertLarge("|cFFFFFF15 - Large white [LTU-MSG]|r") end },
+            { 12002, function() lib.Messages.ShowAlertSmall("|cFFFFFFWait...|r") end },
             { 13503, function()
-                lib.UserMessage(duplicateQuietFirst, "Duplicate [LTU-MSG]", "17 - Small white [LTU-MSG]")
-                lib.UserMessage(duplicateQuiet, "Duplicate [LTU-MSG]", "23 - SHOULD NOT APPEAR: duplicate HUD [LTU-MSG]")
+                lib.Messages.UserMessage(duplicateQuietFirst, "Duplicate [LTU-MSG]", "17 - Small white [LTU-MSG]")
+                lib.Messages.UserMessage(duplicateQuiet, "Duplicate [LTU-MSG]", "23 - SHOULD NOT APPEAR: duplicate HUD [LTU-MSG]")
             end },
         },
         markerAt = 15003,
@@ -466,7 +466,7 @@ function lib.RunObservedTest(id, onComplete)
     end
     local function RateLimitHits()
         local total = 0
-        for _, token in ipairs(registrations) do total = total + lib.GetRateLimitHitCount(token) end
+        for _, token in ipairs(registrations) do total = total + lib.Messages.GetRateLimitHitCount(token) end
         return total
     end
     local rateLimitHits = RateLimitHits()
@@ -497,7 +497,7 @@ function lib.RunObservedTest(id, onComplete)
             local step = selected.steps[position]
             if not step then
                 Schedule(selected.markerAt - previousTime,
-                    function() lib.ShowAlertSmall("|c00FF00TEST OVER|r") end, true)
+                    function() lib.Messages.ShowAlertSmall("|c00FF00TEST OVER|r") end, true)
                 return
             end
             Schedule(step[1] - previousTime, function()

@@ -11,6 +11,7 @@ LibTimsUtilities.lua
 Messages.lua
 Formatting.lua
 Geometry.lua
+OldNames.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua

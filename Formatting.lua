@@ -1,13 +1,14 @@
 local lib = LibTimsUtilities
+lib.Text = {}
 
-function lib.UnCamelCase(str)
+function lib.Text.UnCamelCase(str)
     str = str:gsub("(%l)(%u)", "%1 %2")
     str = str:gsub("(%u)(%u%l)", "%1 %2")
     str = str:gsub("(%a)(%d)", "%1 %2")
     return str
 end
 
-function lib.FormatTime(seconds)
+function lib.Text.FormatTime(seconds)
     seconds = math.floor(seconds)
     if seconds < 60 then
         return seconds .. "s"
@@ -20,7 +21,7 @@ function lib.FormatTime(seconds)
     return string.format("%dm %ds", minutes, remaining)
 end
 
-function lib.FormatBigNumber(value)
+function lib.Text.FormatBigNumber(value)
     if not value then return "0" end
     if value >= 1000000 then
         return string.format("%.2fm", value / 1000000):gsub("0+$", ""):gsub("%.$", "")
@@ -30,6 +31,6 @@ function lib.FormatBigNumber(value)
     return tostring(value)
 end
 
-function lib.EscapeEsoMarkup(text)
+function lib.Text.EscapeEsoMarkup(text)
     return text:gsub("|", "||")
 end

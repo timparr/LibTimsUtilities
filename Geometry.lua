@@ -1,4 +1,5 @@
 local lib = LibTimsUtilities
+lib.Geometry = {}
 
 local function ValidateRectangle(rect)
     assert(type(rect) == "table"
@@ -7,7 +8,7 @@ local function ValidateRectangle(rect)
         "Expected a rectangle with numeric x, y, width and height")
 end
 
-function lib.Intersects(a, b, padding)
+function lib.Geometry.Intersects(a, b, padding)
     ValidateRectangle(a)
     ValidateRectangle(b)
     assert(type(padding) == "number", "Expected numeric padding")
@@ -15,7 +16,7 @@ function lib.Intersects(a, b, padding)
         and a.y < b.y + b.height + padding and a.y + a.height + padding > b.y
 end
 
-function lib.Clamp(value, size, maximum)
+function lib.Geometry.Clamp(value, size, maximum)
     assert(type(value) == "number" and type(size) == "number" and type(maximum) == "number",
         "Expected numeric value, size and maximum")
     return math.max(0, math.min(value, math.max(0, maximum - size)))
