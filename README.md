@@ -27,8 +27,8 @@ Consumers register a friendly name and a debug-setting getter with
 consumers share one message limiter; debug settings remain consumer-owned.
 `GetRateLimitHitCount(token)` returns that registration's runtime count of
 messages affected by the shared limiter. Synthetic captures do not increment it.
-The functions are in groups: `Messages`, `Text`, `Geometry`, `Interactions` and
-`IconPicker`. `RegisterAddon`, `DisplayName`, `CreateTimer`, `ValuesEqual`,
+The functions are in groups: `Messages`, `Text`, `Geometry`, `Interactions`,
+`WorldMarkers` and `IconPicker`. `RegisterAddon`, `DisplayName`, `CreateTimer`, `ValuesEqual`,
 `RegisterConfirmation`, `CreateRefreshQueue` and `MoveSelected` have no group. The names from before the groups still work
 for now; `OldNames.lua` lists them. The icon picker takes a caller-provided anchor
 and title; timing contexts are independent.
@@ -48,6 +48,38 @@ and title; timing contexts are independent.
   entries moved, and whether anything changed.
 - `Geometry.SnapPanel(dropped, options)` returns where a dropped panel should
   land; `Geometry.lua` lists the options.
+
+### World markers
+
+`WorldMarkers` draws markers at places in the world, and as pins on the map. They
+show through walls, always face the camera, and hide in menus and at a bank.
+
+```lua
+local WorldMarkers = LibTimsUtilities.WorldMarkers
+local set = WorldMarkers.CreateSet({
+    visibleUpTo = 200, startFadingAt = 5, showTextWithin = 20, -- metres from the player
+    growth = 50, textSize = 100, detailSize = 100,             -- percent
+    showPins = true, minMapShare = 0.01,
+})
+local marker = set.AddMarker({
+    look = WorldMarkers.Looks.Place,
+    x = x, y = y, z = z, -- in cm, as GetUnitRawWorldPosition gives them
+    color = { 1, 0.75, 0 }, hasPriority = true,
+    text = "First line", detail = "Second line", -- either may be left out
+})
+```
+
+- All options of a set are needed; `WorldMarkers.lua` says what each one does.
+  `set.ChangeOptions(changes)` changes some of them, and `set.Show()`,
+  `set.Hide()` and `set.Remove()` are for the whole set.
+- `marker.Move(x, y, z)`, `marker.SetColor(color)`, `marker.SetText(text, detail)`,
+  `marker.SetPriority(hasPriority)` and `marker.Remove()` change one marker.
+- A marker belongs to the zone that the player was in when it was made. It isn't
+  drawn elsewhere, and shows again when the player comes back.
+- Pins need LibMapPins, which is optional. `WorldMarkers.ArePinsPossible()` says
+  whether it is there. Pins are switched on for a whole set, so use two sets if
+  only some markers should have them.
+- Without markers the library does nothing for this: no updates and no events.
 
 The release suite includes synthetic duplicate, burst and destination checks.
 The private tester can also run guided checks of actual chat and screen output;

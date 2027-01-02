@@ -5,6 +5,7 @@
 ## Version: 1.2.1
 ## AddOnVersion: 10201
 ## IsLibrary: true
+## OptionalDependsOn: LibMapPins-1.0
 ## SavedVariables: LibTimsUtilities_SavedVariables LibTimsUtilities_Diagnostics
 
 LibTimsUtilities.lua
@@ -16,6 +17,8 @@ Tables.lua
 Dialogs.lua
 Interactions.lua
 RefreshQueue.lua
+WorldMarkers.lua
+WorldMarkerPins.lua
 Timing.lua
 IconPickerCatalog.lua
 IconTextureBounds.lua

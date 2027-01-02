@@ -134,6 +134,37 @@ local function TestFormatting()
     return true
 end
 
+-- Makes one marker of each look where the player stands, changes everything once, and takes them away again. No frame passes
+-- meanwhile, so the test draws them itself.
+local function TestWorldMarkers()
+    local internal = lib.WorldMarkers.Internal
+    local wasActive = internal.IsActive()
+    local _, x, y, z = GetUnitRawWorldPosition("player")
+    local set = lib.WorldMarkers.CreateSet({ visibleUpTo = 50, startFadingAt = 10, showTextWithin = 20, growth = 50, textSize = 100,
+        detailSize = 100, showPins = true, minMapShare = 0 })
+    local ok, failure = pcall(function()
+        for _, look in pairs(lib.WorldMarkers.Looks) do
+            local marker = set.AddMarker({ look = look, x = x, y = y, z = z, color = { 1, 1, 1 }, hasPriority = false })
+            internal.Draw()
+            marker.Move(x + 100, y, z)
+            marker.SetColor({ 0, 1, 0 })
+            marker.SetPriority(true)
+            internal.Draw()
+        end
+        Expect(internal.IsActive(), true, "Active with markers")
+        set.ChangeOptions({ growth = 100, textSize = 200 })
+        internal.Draw()
+        set.Hide()
+        set.Show()
+        internal.Draw()
+    end)
+    set.Remove()
+    internal.OnFrame()
+    if not ok then error(failure, 0) end
+    Expect(internal.IsActive(), wasActive, "Active after the markers are gone")
+    return true
+end
+
 local function TestPerformance()
     local started = GetGameTimeMilliseconds()
     for index = 1, 1000 do
@@ -153,6 +184,7 @@ local tests = {
     { name = "restricted destinations", run = TestRestrictedDestinations },
     { name = "formatting and geometry", run = TestFormatting },
     { name = "formatting performance", run = TestPerformance },
+    { name = "world markers", run = TestWorldMarkers },
 }
 
 function lib.RunReleaseUnitTests()
