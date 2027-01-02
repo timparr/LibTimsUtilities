@@ -13,7 +13,8 @@ lib.WorldMarkers = WorldMarkers
 local UPDATE_NAME = "LibTimsUtilities_WorldMarkers"
 local DISTANCE_CHECK_MS = 200
 local FULL_SIZE_METRES = 12 -- further from the camera than this, a marker may grow
-local NORMAL_LEVEL, PRIORITY_LEVEL = 1, 10
+-- Which marker is on top: those with priority, then place markers before dots, then the nearer place marker.
+local PRIORITY_LEVEL, PLACE_LEVEL = 20000, 10000
 
 local sets = {}
 local root, camera, fragment
@@ -23,6 +24,7 @@ local isAnyVisible = false -- as of the last check of the distances
 local lastCheck = 0
 local checkedZoneId, checkedX, checkedY, checkedZ -- where the player was at the last check
 local originX, originY, originZ
+local interfaceScale
 local view = { turn = 0 } -- where the camera is and looks, in the game's drawing units, which are metres. turn counts its changes of direction.
 
 -- For the pins and the tests, not for addons
@@ -39,6 +41,22 @@ function internal.AlphaAt(metres, startFadingAt, visibleUpTo)
     return math.max(0, 1 - (metres - startFadingAt) / (visibleUpTo - startFadingAt))
 end
 
+-- All parts are 3D render spaces in one draw layer, as only then the draw level decides which one is on top.
+local function CreatePart(parent, kind)
+    local control = WINDOW_MANAGER:CreateControl(nil, parent, kind)
+    control:Create3DRenderSpace()
+    control:Set3DRenderSpaceUsesDepthBuffer(false) -- so that it shows through walls
+    control:SetDrawLayer(DL_BACKGROUND)
+    return control
+end
+
+-- Turns a part to the camera. All three directions, as the right and the up span the picture, and the forward alone wouldn't turn it.
+local function TurnToCamera(control)
+    control:Set3DRenderSpaceForward(view.forwardX, view.forwardY, view.forwardZ)
+    control:Set3DRenderSpaceRight(view.rightX, view.rightY, view.rightZ)
+    control:Set3DRenderSpaceUp(view.upX, view.upY, view.upZ)
+end
+
 -- How each look is drawn, and whether it can have text. Face() is called on every frame for each marker that is visible.
 local drawings = {}
 
@@ -47,84 +65,109 @@ do
     local DIAMOND_METRES = 0.28
     local FONT = "$(GAMEPAD_BOLD_FONT)|$(GP_42)|thick-outline"
     local TEXT_SCALE, DETAIL_SCALE = 0.765, 0.6 -- at a size of 100%
-    local TEXT_OFFSET = -28
+    local TEXT_BOTTOM = 0.28 -- metres above the middle of the diamond
+    local HALF_TURN = math.sqrt(0.5)
 
     local place = { canHaveText = true }
     drawings[WorldMarkers.Looks.Place] = place
 
-    local function CreateLabel(control)
-        local label = WINDOW_MANAGER:CreateControl(nil, control, CT_LABEL)
+    local function CreateLabel(parent)
+        local label = CreatePart(parent, CT_LABEL)
         label:SetFont(FONT)
-        label:SetHorizontalAlignment(TEXT_ALIGN_CENTER)
         return label
     end
 
     function place.Create()
         local control = WINDOW_MANAGER:CreateControl(nil, root, CT_CONTROL)
         control:SetHidden(true)
-        control:SetSpace(SPACE_WORLD)
-        control:SetDimensions(UNITS_PER_METRE, UNITS_PER_METRE)
-        control:SetAnchor(CENTER, GuiRoot, CENTER)
-        control:SetScale(1 / UNITS_PER_METRE)
-        control:SetTransformNormalizedOriginPoint(0.5, 0.5)
-
-        local diamond = WINDOW_MANAGER:CreateControl(nil, control, CT_TEXTURE)
-        diamond:SetAnchor(CENTER, control, CENTER)
-        diamond:SetDimensions(DIAMOND_METRES * UNITS_PER_METRE, DIAMOND_METRES * UNITS_PER_METRE)
-        diamond:SetTransformNormalizedOriginPoint(0.5, 0.5)
-        diamond:SetTransformRotationZ(math.pi / 4)
-
-        local detail = CreateLabel(control)
-        detail:SetAnchor(BOTTOM, control, CENTER, 0, TEXT_OFFSET)
-        return { control = control, diamond = diamond, text = CreateLabel(control), detail = detail }
+        return { control = control, diamond = CreatePart(control, CT_TEXTURE), detail = CreateLabel(control), text = CreateLabel(control) }
     end
 
     function place.SetPosition(marker)
-        marker.controls.control:SetTransformOffset(marker.drawX, marker.drawY, marker.drawZ)
+        marker.controls.diamond:Set3DRenderSpaceOrigin(marker.drawX, marker.drawY, marker.drawZ)
+        marker.isTextDue = true
     end
 
     function place.SetColor(marker)
         marker.controls.diamond:SetColor(marker.color[1], marker.color[2], marker.color[3], 1)
     end
 
+    local function Measure(label, text)
+        label:SetScale(1)
+        label:SetText(text or "")
+        return { label = label, width = label:GetTextWidth() / UNITS_PER_METRE, height = label:GetTextHeight() / UNITS_PER_METRE }
+    end
+
+    -- The lines from the bottom up, in metres at a scale of 1
     function place.SetText(marker)
-        local controls = marker.controls
-        controls.text:SetText(marker.text or "")
-        controls.detail:SetText(marker.detail or "")
-        controls.text:ClearAnchors()
-        if marker.detail then
-            controls.text:SetAnchor(BOTTOM, controls.detail, TOP, 0, 0)
-        else
-            controls.text:SetAnchor(BOTTOM, controls.control, CENTER, 0, TEXT_OFFSET)
-        end
+        marker.detailLine, marker.textLine = Measure(marker.controls.detail, marker.detail), Measure(marker.controls.text, marker.text)
+        marker.isTextDue = true
     end
 
     function place.SetTextSizes(marker, options)
-        marker.controls.text:SetScale(TEXT_SCALE * options.textSize / 100)
-        marker.controls.detail:SetScale(DETAIL_SCALE * options.detailSize / 100)
+        marker.textScale, marker.detailScale = TEXT_SCALE * options.textSize / 100, DETAIL_SCALE * options.detailSize / 100
+        marker.isTextDue = true
     end
 
-    function place.SetLevel(marker, level)
-        for _, control in pairs(marker.controls) do control:SetDrawLevel(level) end
+    -- The level also depends on the distance from the camera, so Face() sets it.
+    function place.SetPriority(marker)
+        marker.level = nil
     end
 
     function place.ShowText(marker, isNear)
         marker.controls.text:SetHidden(not isNear or marker.text == nil)
         marker.controls.detail:SetHidden(not isNear or marker.detail == nil)
+        if isNear ~= marker.isTextShown then marker.isTextShown, marker.isTextDue = isNear, true end
     end
 
-    -- Turning a control in the world costs the game a lot, so it is done only for those in front of the camera, when needed.
+    -- A label hangs from its origin by its top left corner, and the interface scale makes it smaller or bigger.
+    local function PlaceLine(marker, line, scale, bottom)
+        TurnToCamera(line.label)
+        line.label:SetScale(scale / UNITS_PER_METRE / interfaceScale)
+        local left, top = -line.width * scale / 2, bottom + line.height * scale
+        line.label:Set3DRenderSpaceOrigin(marker.drawX + view.rightX * left + view.upX * top, marker.drawY + view.rightY * left + view.upY * top,
+            marker.drawZ + view.rightZ * left + view.upZ * top)
+        return top
+    end
+
+    local function PlaceText(marker)
+        local bottom = TEXT_BOTTOM * marker.growth
+        if marker.detail then bottom = PlaceLine(marker, marker.detailLine, marker.detailScale * marker.growth, bottom) end
+        if marker.text then PlaceLine(marker, marker.textLine, marker.textScale * marker.growth, bottom) end
+    end
+
+    -- A square, turned an eighth further
+    local function TurnDiamond(control)
+        control:Set3DRenderSpaceForward(view.forwardX, view.forwardY, view.forwardZ)
+        control:Set3DRenderSpaceRight((view.rightX + view.upX) * HALF_TURN, (view.rightY + view.upY) * HALF_TURN, (view.rightZ + view.upZ) * HALF_TURN)
+        control:Set3DRenderSpaceUp((view.upX - view.rightX) * HALF_TURN, (view.upY - view.rightY) * HALF_TURN, (view.upZ - view.rightZ) * HALF_TURN)
+    end
+
+    local function SetLevel(marker, metres)
+        local level = (marker.hasPriority and PRIORITY_LEVEL or 0) + PLACE_LEVEL - math.min(PLACE_LEVEL - 1, zo_round(metres * 10))
+        if marker.level == level then return end
+        marker.level = level
+        for _, part in ipairs({ marker.controls.diamond, marker.controls.detail, marker.controls.text }) do part:SetDrawLevel(level) end
+    end
+
+    -- Only for those in front of the camera, and only what has changed
     function place.Face(marker, options)
         local x, y, z = marker.drawX - view.x, marker.drawY - view.y, marker.drawZ - view.z
         if x * view.forwardX + y * view.forwardY + z * view.forwardZ <= 0 then return end
-        if marker.pitch ~= view.pitch or marker.yaw ~= view.yaw then
-            marker.pitch, marker.yaw = view.pitch, view.yaw
-            marker.controls.control:SetTransformRotation(view.pitch, view.yaw, 0)
+        local metres = zo_sqrt(x * x + y * y + z * z)
+        SetLevel(marker, metres)
+        if marker.turn ~= view.turn then
+            marker.turn, marker.isTextDue = view.turn, true
+            TurnDiamond(marker.controls.diamond)
         end
-        local growth = internal.GrowthAt(zo_sqrt(x * x + y * y + z * z), options.growth)
+        local growth = internal.GrowthAt(metres, options.growth)
         if marker.growth ~= growth then
-            marker.growth = growth
-            marker.controls.control:SetTransformScale(growth)
+            marker.growth, marker.isTextDue = growth, true
+            marker.controls.diamond:Set3DLocalDimensions(DIAMOND_METRES * growth, DIAMOND_METRES * growth)
+        end
+        if marker.isTextDue and marker.isTextShown then
+            marker.isTextDue = false
+            PlaceText(marker)
         end
     end
 end
@@ -137,12 +180,10 @@ do
     drawings[WorldMarkers.Looks.Dot] = dot
 
     function dot.Create()
-        local control = WINDOW_MANAGER:CreateControl(nil, root, CT_TEXTURE)
+        local control = CreatePart(root, CT_TEXTURE)
         control:SetHidden(true)
-        control:Create3DRenderSpace()
         control:SetTexture(DOT_TEXTURE)
         control:Set3DLocalDimensions(DOT_METRES, DOT_METRES)
-        control:Set3DRenderSpaceUsesDepthBuffer(false) -- so that it shows through walls
         return { control = control }
     end
 
@@ -154,22 +195,18 @@ do
         marker.controls.control:SetColor(marker.color[1], marker.color[2], marker.color[3], 1)
     end
 
-    function dot.SetLevel(marker, level)
-        marker.controls.control:SetDrawLevel(level)
+    function dot.SetPriority(marker)
+        marker.controls.control:SetDrawLevel(marker.hasPriority and PRIORITY_LEVEL or 0)
     end
 
     function dot.SetText() end
     function dot.SetTextSizes() end
     function dot.ShowText() end
 
-    -- All three directions, as the right and the up span the picture, and the forward alone wouldn't turn it.
     function dot.Face(marker)
         if marker.turn == view.turn then return end
         marker.turn = view.turn
-        local control = marker.controls.control
-        control:Set3DRenderSpaceForward(view.forwardX, view.forwardY, view.forwardZ)
-        control:Set3DRenderSpaceRight(view.rightX, view.rightY, view.rightZ)
-        control:Set3DRenderSpaceUp(view.upX, view.upY, view.upZ)
+        TurnToCamera(marker.controls.control)
     end
 end
 
@@ -199,6 +236,16 @@ local function FollowOrigin()
     end
 end
 
+-- Text in the world changes its size with the interface scale, which the player can change at any time.
+local function FollowInterfaceScale()
+    local scale = GetUIGlobalScale()
+    if scale == interfaceScale then return end
+    interfaceScale = scale
+    for set in pairs(sets) do
+        for marker in pairs(set.markers) do marker.drawing.SetText(marker) end
+    end
+end
+
 -- Follows the origin first, so that all markers always stand in units from the same origin
 local function PlaceMarker(marker)
     FollowOrigin()
@@ -208,6 +255,7 @@ end
 -- hasChanged: whether a marker or a set has changed since the last check. If not, a player who stands still needs no new one.
 local function CheckDistances(hasChanged)
     FollowOrigin()
+    FollowInterfaceScale()
     local zoneId, playerX, playerY, playerZ = GetUnitRawWorldPosition("player")
     if not hasChanged and zoneId == checkedZoneId and playerX == checkedX and playerY == checkedY and playerZ == checkedZ then return end
     checkedZoneId, checkedX, checkedY, checkedZ = zoneId, playerX, playerY, playerZ
@@ -232,9 +280,7 @@ end
 local function ReadCamera()
     Set3DRenderSpaceToCurrentCamera(camera:GetName())
     view.x, view.y, view.z = camera:Get3DRenderSpaceOrigin()
-    local x, y, z = GetCameraForward(SPACE_WORLD)
-    view.forwardX, view.forwardY, view.forwardZ = x, y, z
-    view.pitch, view.yaw = zo_atan2(y, zo_sqrt(x * x + z * z)), zo_atan2(x, z) - math.pi
+    view.forwardX, view.forwardY, view.forwardZ = camera:Get3DRenderSpaceForward()
     local rightX, rightY, rightZ = camera:Get3DRenderSpaceRight()
     local upX, upY, upZ = camera:Get3DRenderSpaceUp()
     if rightX ~= view.rightX or rightY ~= view.rightY or rightZ ~= view.rightZ or upX ~= view.upX or upY ~= view.upY or upZ ~= view.upZ then
@@ -383,7 +429,8 @@ end
 local function CreateMarker(set, spec)
     local marker = {
         set = set, look = spec.look, drawing = drawings[spec.look], x = spec.x, y = spec.y, z = spec.z, zoneId = (GetUnitRawWorldPosition("player")),
-        color = { spec.color[1], spec.color[2], spec.color[3] }, text = spec.text, detail = spec.detail, isVisible = false,
+        color = { spec.color[1], spec.color[2], spec.color[3] }, text = spec.text, detail = spec.detail,
+        hasPriority = spec.hasPriority, isVisible = false,
     }
     local free = freeControls[spec.look]
     marker.freeControls = free
@@ -392,7 +439,7 @@ local function CreateMarker(set, spec)
     marker.drawing.SetColor(marker)
     marker.drawing.SetText(marker)
     marker.drawing.SetTextSizes(marker, set.options)
-    marker.drawing.SetLevel(marker, spec.hasPriority and PRIORITY_LEVEL or NORMAL_LEVEL)
+    marker.drawing.SetPriority(marker)
     set.markers[marker] = true
     return marker
 end
@@ -437,10 +484,11 @@ local function CreateMarkerHandle(marker)
         isCheckDue = true
     end
 
-    -- A marker with priority is drawn in front of those without it, whichever set they are in.
+    -- A marker with priority is drawn in front of those without it, whichever set they are in and whatever their look.
     function handle.SetPriority(hasPriority)
         Refuse(ProblemWithRemoved(marker, "marker") or ProblemWithPriority(hasPriority))
-        marker.drawing.SetLevel(marker, hasPriority and PRIORITY_LEVEL or NORMAL_LEVEL)
+        marker.hasPriority = hasPriority
+        marker.drawing.SetPriority(marker)
     end
 
     function handle.Remove()
