@@ -83,43 +83,6 @@ do
         return { control = control, diamond = CreatePart(control, CT_TEXTURE), detail = CreateLabel(control), text = CreateLabel(control) }
     end
 
-    function place.SetPosition(marker)
-        marker.controls.diamond:Set3DRenderSpaceOrigin(marker.drawX, marker.drawY, marker.drawZ)
-        marker.isTextDue = true
-    end
-
-    function place.SetColor(marker)
-        marker.controls.diamond:SetColor(marker.color[1], marker.color[2], marker.color[3], 1)
-    end
-
-    local function Measure(label, text)
-        label:SetScale(1)
-        label:SetText(text or "")
-        return { label = label, width = label:GetTextWidth() / UNITS_PER_METRE, height = label:GetTextHeight() / UNITS_PER_METRE }
-    end
-
-    -- The lines from the bottom up, in metres at a scale of 1
-    function place.SetText(marker)
-        marker.detailLine, marker.textLine = Measure(marker.controls.detail, marker.detail), Measure(marker.controls.text, marker.text)
-        marker.isTextDue = true
-    end
-
-    function place.SetTextSizes(marker, options)
-        marker.textScale, marker.detailScale = TEXT_SCALE * options.textSize / 100, DETAIL_SCALE * options.detailSize / 100
-        marker.isTextDue = true
-    end
-
-    -- The level also depends on the distance from the camera, so Face() sets it.
-    function place.SetPriority(marker)
-        marker.level = nil
-    end
-
-    function place.ShowText(marker, isNear)
-        marker.controls.text:SetHidden(not isNear or marker.text == nil)
-        marker.controls.detail:SetHidden(not isNear or marker.detail == nil)
-        if isNear ~= marker.isTextShown then marker.isTextShown, marker.isTextDue = isNear, true end
-    end
-
     -- A label hangs from its origin by its top left corner, and the interface scale makes it smaller or bigger.
     local function PlaceLine(marker, line, scale, bottom)
         TurnToCamera(line.label)
@@ -136,6 +99,54 @@ do
         if marker.text then PlaceLine(marker, marker.textLine, marker.textScale * marker.growth, bottom) end
     end
 
+    -- The one place that shows or hides a part. A place marker shows only while it is in front of the camera, as its text has no right size, place and
+    -- direction before Face() has seen it there. Each change calls this at once: a text is never shown out of date, and doesn't blink either.
+    local function Refresh(marker)
+        local controls = marker.controls
+        local isTextShown = marker.isInFront and marker.isTextShown
+        if isTextShown then PlaceText(marker) end
+        controls.diamond:SetHidden(not marker.isInFront)
+        controls.text:SetHidden(not (isTextShown and marker.text))
+        controls.detail:SetHidden(not (isTextShown and marker.detail))
+    end
+
+    function place.SetPosition(marker)
+        marker.controls.diamond:Set3DRenderSpaceOrigin(marker.drawX, marker.drawY, marker.drawZ)
+        Refresh(marker)
+    end
+
+    function place.SetColor(marker)
+        marker.controls.diamond:SetColor(marker.color[1], marker.color[2], marker.color[3], 1)
+    end
+
+    local function Measure(label, text)
+        label:SetScale(1)
+        label:SetText(text or "")
+        return { label = label, width = label:GetTextWidth() / UNITS_PER_METRE, height = label:GetTextHeight() / UNITS_PER_METRE }
+    end
+
+    -- The lines from the bottom up, in metres at a scale of 1
+    function place.SetText(marker)
+        marker.detailLine, marker.textLine = Measure(marker.controls.detail, marker.detail), Measure(marker.controls.text, marker.text)
+        Refresh(marker)
+    end
+
+    function place.SetTextSizes(marker, options)
+        marker.textScale, marker.detailScale = TEXT_SCALE * options.textSize / 100, DETAIL_SCALE * options.detailSize / 100
+        Refresh(marker)
+    end
+
+    -- The level also depends on the distance from the camera, so Face() sets it.
+    function place.SetPriority(marker)
+        marker.level = nil
+    end
+
+    function place.ShowText(marker, isNear)
+        if isNear == marker.isTextShown then return end
+        marker.isTextShown = isNear
+        Refresh(marker)
+    end
+
     -- A square, turned an eighth further
     local function TurnDiamond(control)
         control:Set3DRenderSpaceForward(view.forwardX, view.forwardY, view.forwardZ)
@@ -150,25 +161,26 @@ do
         for _, part in ipairs({ marker.controls.diamond, marker.controls.detail, marker.controls.text }) do part:SetDrawLevel(level) end
     end
 
-    -- Only for those in front of the camera, and only what has changed
+    -- Only what has changed, and for a marker behind the camera nothing but that it goes
     function place.Face(marker, options)
         local x, y, z = marker.drawX - view.x, marker.drawY - view.y, marker.drawZ - view.z
-        if x * view.forwardX + y * view.forwardY + z * view.forwardZ <= 0 then return end
-        local metres = zo_sqrt(x * x + y * y + z * z)
-        SetLevel(marker, metres)
-        if marker.turn ~= view.turn then
-            marker.turn, marker.isTextDue = view.turn, true
-            TurnDiamond(marker.controls.diamond)
+        local isInFront = x * view.forwardX + y * view.forwardY + z * view.forwardZ > 0
+        local isDue = isInFront ~= marker.isInFront
+        marker.isInFront = isInFront
+        if isInFront then
+            local metres = zo_sqrt(x * x + y * y + z * z)
+            SetLevel(marker, metres)
+            if marker.turn ~= view.turn then
+                marker.turn, isDue = view.turn, true
+                TurnDiamond(marker.controls.diamond)
+            end
+            local growth = internal.GrowthAt(metres, options.growth)
+            if marker.growth ~= growth then
+                marker.growth, isDue = growth, true
+                marker.controls.diamond:Set3DLocalDimensions(DIAMOND_METRES * growth, DIAMOND_METRES * growth)
+            end
         end
-        local growth = internal.GrowthAt(metres, options.growth)
-        if marker.growth ~= growth then
-            marker.growth, marker.isTextDue = growth, true
-            marker.controls.diamond:Set3DLocalDimensions(DIAMOND_METRES * growth, DIAMOND_METRES * growth)
-        end
-        if marker.isTextDue and marker.isTextShown then
-            marker.isTextDue = false
-            PlaceText(marker)
-        end
+        if isDue then Refresh(marker) end
     end
 end
 
