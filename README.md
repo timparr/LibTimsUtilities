@@ -76,6 +76,8 @@ local marker = set.AddMarker({
   `set.Hide()` and `set.Remove()` are for the whole set.
 - `marker.Move(x, y, z)`, `marker.SetColor(color)`, `marker.SetText(text, detail)`,
   `marker.SetPriority(hasPriority)` and `marker.Remove()` change one marker.
+- Where markers overlap, those with priority are on top, then place markers before
+  dots, and then the nearer place marker.
 - A marker belongs to the zone that the player was in when it was made. It isn't
   drawn elsewhere, and shows again when the player comes back. It can only be made
   once the player has arrived (`EVENT_PLAYER_ACTIVATED`), not while the game loads.
