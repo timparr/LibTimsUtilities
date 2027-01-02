@@ -75,7 +75,8 @@ local marker = set.AddMarker({
 - `marker.Move(x, y, z)`, `marker.SetColor(color)`, `marker.SetText(text, detail)`,
   `marker.SetPriority(hasPriority)` and `marker.Remove()` change one marker.
 - A marker belongs to the zone that the player was in when it was made. It isn't
-  drawn elsewhere, and shows again when the player comes back.
+  drawn elsewhere, and shows again when the player comes back. It can only be made
+  once the player has arrived (`EVENT_PLAYER_ACTIVATED`), not while the game loads.
 - Pins need LibMapPins, which is optional. `WorldMarkers.ArePinsPossible()` says
   whether it is there. Pins are switched on for a whole set, so use two sets if
   only some markers should have them.

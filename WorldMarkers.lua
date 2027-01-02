@@ -18,6 +18,7 @@ local sets = {}
 local root, camera, fragment
 local isActive = false
 local isCheckDue = false
+local isAnyVisible = false -- as of the last check of the distances
 local lastCheck = 0
 local originX, originY, originZ
 local view = {} -- where the camera is and looks, in the game's drawing units, which are metres
@@ -152,8 +153,15 @@ local function FollowOrigin()
     end
 end
 
+-- Follows the origin first, so that all markers always stand in units from the same origin
+local function PlaceMarker(marker)
+    FollowOrigin()
+    SetPosition(marker)
+end
+
 local function CheckDistances()
     FollowOrigin()
+    isAnyVisible = false
     local zoneId, playerX, playerY, playerZ = GetUnitRawWorldPosition("player")
     for set in pairs(sets) do
         if set.isShown then
@@ -163,6 +171,7 @@ local function CheckDistances()
                 local isVisible = marker.zoneId == zoneId and metres <= options.visibleUpTo
                 SetVisible(marker, isVisible)
                 if isVisible then
+                    isAnyVisible = true
                     marker.controls.control:SetAlpha(internal.AlphaAt(metres, options.startFadingAt, options.visibleUpTo))
                     marker.drawing.ShowText(marker, metres <= options.showTextWithin)
                 end
@@ -203,6 +212,7 @@ function internal.Draw()
         isCheckDue, lastCheck = false, now
         CheckDistances()
     end
+    if not isAnyVisible then return end
     ReadCamera()
     for set in pairs(sets) do
         if set.isShown then
@@ -274,7 +284,10 @@ local function ProblemWithMissingOptions(options)
 end
 
 local function ProblemWithPosition(x, y, z)
-    if type(x) ~= "number" or type(y) ~= "number" or type(z) ~= "number" then return "A marker needs a position: x, y and z" end
+    for _, value in ipairs({ x or false, y or false, z or false }) do
+        -- 0/0 isn't equal to itself, and isn't a place either.
+        if type(value) ~= "number" or value ~= value or math.abs(value) == math.huge then return "A marker needs a position: x, y and z" end
+    end
 end
 
 local function ProblemWithColor(color)
@@ -291,6 +304,11 @@ end
 
 local function ProblemWithPriority(hasPriority)
     if type(hasPriority) ~= "boolean" then return "Whether a marker has priority has to be true or false" end
+end
+
+-- While the game is still loading, it gives zone 0. A marker made then would never show.
+local function ProblemWithZone()
+    if GetUnitRawWorldPosition("player") == 0 then return "A marker can only be made once the player has arrived (EVENT_PLAYER_ACTIVATED)" end
 end
 
 local SPEC_FIELDS = { look = true, x = true, y = true, z = true, color = true, text = true, detail = true, hasPriority = true }
@@ -313,7 +331,7 @@ local function CreateMarker(set, spec)
     local free = freeControls[spec.look]
     marker.freeControls = free
     marker.controls = table.remove(free) or marker.drawing.Create()
-    SetPosition(marker)
+    PlaceMarker(marker)
     marker.drawing.SetColor(marker)
     marker.drawing.SetText(marker)
     marker.drawing.SetTextSizes(marker, set.options)
@@ -341,7 +359,7 @@ local function CreateMarkerHandle(marker)
     function handle.Move(x, y, z)
         Refuse(ProblemWithRemoved(marker, "marker") or ProblemWithPosition(x, y, z))
         marker.x, marker.y, marker.z = x, y, z
-        SetPosition(marker)
+        PlaceMarker(marker)
         isCheckDue = true
         pins.Update(marker)
     end
@@ -392,9 +410,9 @@ function WorldMarkers.CreateSet(options)
     local handle = {}
 
     -- spec: look (one of WorldMarkers.Looks), x, y, z, color ({ red, green, blue }, each 0 to 1), hasPriority, and maybe text
-    -- and a smaller line of detail under it. The marker belongs to the zone that the player is in now.
+    -- and a smaller line of detail under it. The marker belongs to the zone that the player is in now, so the player has to be in one.
     function handle.AddMarker(spec)
-        Refuse(ProblemWithRemoved(set, "set of markers") or ProblemWithMarker(spec))
+        Refuse(ProblemWithRemoved(set, "set of markers") or ProblemWithMarker(spec) or ProblemWithZone())
         if not root then CreateWindows() end
         local marker = CreateMarker(set, spec)
         SwitchOnIfNeeded()
@@ -405,17 +423,19 @@ function WorldMarkers.CreateSet(options)
     -- Only the options that change
     function handle.ChangeOptions(changes)
         Refuse(ProblemWithRemoved(set, "set of markers") or ProblemWithOptions(changes))
+        local hadPins, oldShare = set.options.showPins, set.options.minMapShare
         for name, value in pairs(changes) do set.options[name] = value end
         for marker in pairs(set.markers) do marker.drawing.SetTextSizes(marker, set.options) end
         isCheckDue = true
-        if changes.showPins ~= nil or changes.minMapShare ~= nil then pins.RefreshAll() end
+        local hasPins = set.options.showPins
+        if hasPins ~= hadPins or hasPins and set.options.minMapShare ~= oldShare then pins.RefreshAll() end
     end
 
     function handle.Show()
         Refuse(ProblemWithRemoved(set, "set of markers"))
         set.isShown = true
         SwitchOnIfNeeded()
-        pins.RefreshAll()
+        if set.options.showPins then pins.RefreshAll() end
     end
 
     -- Keeps the markers, so that Show brings them back
@@ -423,7 +443,7 @@ function WorldMarkers.CreateSet(options)
         Refuse(ProblemWithRemoved(set, "set of markers"))
         set.isShown = false
         for marker in pairs(set.markers) do SetVisible(marker, false) end
-        pins.RefreshAll()
+        if set.options.showPins then pins.RefreshAll() end
     end
 
     function handle.Remove()
@@ -431,7 +451,7 @@ function WorldMarkers.CreateSet(options)
         for marker in pairs(set.markers) do RemoveMarker(marker) end
         set.isRemoved = true
         sets[set] = nil
-        pins.RefreshAll()
+        if set.options.showPins then pins.RefreshAll() end
     end
 
     return handle
