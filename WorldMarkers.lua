@@ -5,6 +5,7 @@ local lib = LibTimsUtilities
 local WorldMarkers = {
     Looks = {
         Place = "place", -- a diamond that can have text
+        Dot = "dot", -- without text, and cheap enough for hundreds of them
     },
 }
 lib.WorldMarkers = WorldMarkers
@@ -20,8 +21,9 @@ local isActive = false
 local isCheckDue = false
 local isAnyVisible = false -- as of the last check of the distances
 local lastCheck = 0
+local checkedZoneId, checkedX, checkedY, checkedZ -- where the player was at the last check
 local originX, originY, originZ
-local view = {} -- where the camera is and looks, in the game's drawing units, which are metres
+local view = { turn = 0 } -- where the camera is and looks, in the game's drawing units, which are metres. turn counts its changes of direction.
 
 -- For the pins and the tests, not for addons
 local internal = { sets = sets }
@@ -37,7 +39,7 @@ function internal.AlphaAt(metres, startFadingAt, visibleUpTo)
     return math.max(0, 1 - (metres - startFadingAt) / (visibleUpTo - startFadingAt))
 end
 
--- How each look is drawn. Face() is called on every frame for each marker that is visible.
+-- How each look is drawn, and whether it can have text. Face() is called on every frame for each marker that is visible.
 local drawings = {}
 
 do
@@ -47,7 +49,7 @@ do
     local TEXT_SCALE, DETAIL_SCALE = 0.765, 0.6 -- at a size of 100%
     local TEXT_OFFSET = -28
 
-    local place = {}
+    local place = { canHaveText = true }
     drawings[WorldMarkers.Looks.Place] = place
 
     local function CreateLabel(control)
@@ -127,6 +129,50 @@ do
     end
 end
 
+do
+    local DOT_METRES = 0.2
+    local DOT_TEXTURE = "EsoUI/Art/Miscellaneous/Gamepad/pip_active.dds"
+
+    local dot = { canHaveText = false }
+    drawings[WorldMarkers.Looks.Dot] = dot
+
+    function dot.Create()
+        local control = WINDOW_MANAGER:CreateControl(nil, root, CT_TEXTURE)
+        control:SetHidden(true)
+        control:Create3DRenderSpace()
+        control:SetTexture(DOT_TEXTURE)
+        control:Set3DLocalDimensions(DOT_METRES, DOT_METRES)
+        control:Set3DRenderSpaceUsesDepthBuffer(false) -- so that it shows through walls
+        return { control = control }
+    end
+
+    function dot.SetPosition(marker)
+        marker.controls.control:Set3DRenderSpaceOrigin(marker.drawX, marker.drawY, marker.drawZ)
+    end
+
+    function dot.SetColor(marker)
+        marker.controls.control:SetColor(marker.color[1], marker.color[2], marker.color[3], 1)
+    end
+
+    function dot.SetLevel(marker, level)
+        marker.controls.control:SetDrawLevel(level)
+    end
+
+    function dot.SetText() end
+    function dot.SetTextSizes() end
+    function dot.ShowText() end
+
+    -- All three directions, as the right and the up span the picture, and the forward alone wouldn't turn it.
+    function dot.Face(marker)
+        if marker.turn == view.turn then return end
+        marker.turn = view.turn
+        local control = marker.controls.control
+        control:Set3DRenderSpaceForward(view.forwardX, view.forwardY, view.forwardZ)
+        control:Set3DRenderSpaceRight(view.rightX, view.rightY, view.rightZ)
+        control:Set3DRenderSpaceUp(view.upX, view.upY, view.upZ)
+    end
+end
+
 -- The game can't destroy controls, so they are kept for the next marker with the same look.
 local freeControls = {}
 for look in pairs(drawings) do freeControls[look] = {} end
@@ -159,10 +205,13 @@ local function PlaceMarker(marker)
     SetPosition(marker)
 end
 
-local function CheckDistances()
+-- hasChanged: whether a marker or a set has changed since the last check. If not, a player who stands still needs no new one.
+local function CheckDistances(hasChanged)
     FollowOrigin()
-    isAnyVisible = false
     local zoneId, playerX, playerY, playerZ = GetUnitRawWorldPosition("player")
+    if not hasChanged and zoneId == checkedZoneId and playerX == checkedX and playerY == checkedY and playerZ == checkedZ then return end
+    checkedZoneId, checkedX, checkedY, checkedZ = zoneId, playerX, playerY, playerZ
+    isAnyVisible = false
     for set in pairs(sets) do
         if set.isShown then
             local options = set.options
@@ -186,6 +235,12 @@ local function ReadCamera()
     local x, y, z = GetCameraForward(SPACE_WORLD)
     view.forwardX, view.forwardY, view.forwardZ = x, y, z
     view.pitch, view.yaw = zo_atan2(y, zo_sqrt(x * x + z * z)), zo_atan2(x, z) - math.pi
+    local rightX, rightY, rightZ = camera:Get3DRenderSpaceRight()
+    local upX, upY, upZ = camera:Get3DRenderSpaceUp()
+    if rightX ~= view.rightX or rightY ~= view.rightY or rightZ ~= view.rightZ or upX ~= view.upX or upY ~= view.upY or upZ ~= view.upZ then
+        view.rightX, view.rightY, view.rightZ, view.upX, view.upY, view.upZ = rightX, rightY, rightZ, upX, upY, upZ
+        view.turn = view.turn + 1
+    end
 end
 
 local function HasMarkersToShow()
@@ -209,8 +264,9 @@ end
 function internal.Draw()
     local now = GetGameTimeMilliseconds()
     if isCheckDue or now - lastCheck >= DISTANCE_CHECK_MS then
+        local hasChanged = isCheckDue
         isCheckDue, lastCheck = false, now
-        CheckDistances()
+        CheckDistances(hasChanged)
     end
     if not isAnyVisible then return end
     ReadCamera()
@@ -296,7 +352,8 @@ local function ProblemWithColor(color)
     end
 end
 
-local function ProblemWithText(text, detail)
+local function ProblemWithText(drawing, text, detail)
+    if not drawing.canHaveText and (text ~= nil or detail ~= nil) then return "A marker with this look can't have text" end
     for _, line in pairs({ text = text, detail = detail }) do
         if type(line) ~= "string" or line == "" then return "A line of text has to be a text that isn't empty, or nil" end
     end
@@ -319,13 +376,13 @@ local function ProblemWithMarker(spec)
         if not SPEC_FIELDS[name] then return "A marker has no field " .. tostring(name) end
     end
     if not drawings[spec.look] then return "A marker needs one of WorldMarkers.Looks" end
-    return ProblemWithPosition(spec.x, spec.y, spec.z) or ProblemWithColor(spec.color) or ProblemWithText(spec.text, spec.detail)
+    return ProblemWithPosition(spec.x, spec.y, spec.z) or ProblemWithColor(spec.color) or ProblemWithText(drawings[spec.look], spec.text, spec.detail)
         or ProblemWithPriority(spec.hasPriority)
 end
 
 local function CreateMarker(set, spec)
     local marker = {
-        set = set, drawing = drawings[spec.look], x = spec.x, y = spec.y, z = spec.z, zoneId = (GetUnitRawWorldPosition("player")),
+        set = set, look = spec.look, drawing = drawings[spec.look], x = spec.x, y = spec.y, z = spec.z, zoneId = (GetUnitRawWorldPosition("player")),
         color = { spec.color[1], spec.color[2], spec.color[3] }, text = spec.text, detail = spec.detail, isVisible = false,
     }
     local free = freeControls[spec.look]
@@ -342,6 +399,7 @@ end
 
 local function RemoveMarker(marker)
     SetVisible(marker, false)
+    isCheckDue = true
     marker.set.markers[marker] = nil
     marker.isRemoved = true
     table.insert(marker.freeControls, marker.controls)
@@ -373,7 +431,7 @@ local function CreateMarkerHandle(marker)
 
     -- Either line may be nil.
     function handle.SetText(text, detail)
-        Refuse(ProblemWithRemoved(marker, "marker") or ProblemWithText(text, detail))
+        Refuse(ProblemWithRemoved(marker, "marker") or ProblemWithText(marker.drawing, text, detail))
         marker.text, marker.detail = text, detail
         marker.drawing.SetText(marker)
         isCheckDue = true
@@ -398,7 +456,7 @@ end
 --   visibleUpTo           further from the player than this, a marker isn't drawn
 --   startFadingAt         from here a marker gets fainter, until it is gone at visibleUpTo; nothing fades if this isn't the smaller one
 --   showTextWithin        text shows when the player is this close
---   growth                0 to 100: how much a marker grows with its distance from the camera, from 12 m on
+--   growth                0 to 100: how much a marker grows with its distance from the camera, from 12 m on; dots don't grow
 --   textSize, detailSize  the sizes of the first and the second line, in percent
 --   showPins              whether the markers are also pins on the map, for which LibMapPins is needed
 --   minMapShare           pins show only on maps where 10 m takes up at least this share of the map; 0 for all maps
@@ -410,7 +468,7 @@ function WorldMarkers.CreateSet(options)
     local handle = {}
 
     -- spec: look (one of WorldMarkers.Looks), x, y, z, color ({ red, green, blue }, each 0 to 1), hasPriority, and maybe text
-    -- and a smaller line of detail under it. The marker belongs to the zone that the player is in now, so the player has to be in one.
+    -- and a smaller line of detail under it, but not for a dot. The marker belongs to the zone that the player is in now, so the player has to be in one.
     function handle.AddMarker(spec)
         Refuse(ProblemWithRemoved(set, "set of markers") or ProblemWithMarker(spec) or ProblemWithZone())
         if not root then CreateWindows() end
@@ -443,6 +501,7 @@ function WorldMarkers.CreateSet(options)
         Refuse(ProblemWithRemoved(set, "set of markers"))
         set.isShown = false
         for marker in pairs(set.markers) do SetVisible(marker, false) end
+        isCheckDue = true
         if set.options.showPins then pins.RefreshAll() end
     end
 

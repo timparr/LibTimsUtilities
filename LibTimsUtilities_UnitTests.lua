@@ -134,6 +134,28 @@ local function TestFormatting()
     return true
 end
 
+local SAME_DIRECTION = 0.9995 -- within 2 degrees
+
+-- Every visible dot has to lie across the camera's view: its right and its up are the camera's.
+local function ExpectDotsToFaceCamera()
+    local camera = GetControl("LibTimsUtilities_WorldMarkersCamera")
+    local function IsSame(x, y, z, otherX, otherY, otherZ) return x * otherX + y * otherY + z * otherZ > SAME_DIRECTION end
+    local count = 0
+    for set in pairs(lib.WorldMarkers.Internal.sets) do
+        for marker in pairs(set.markers) do
+            if marker.look == lib.WorldMarkers.Looks.Dot and marker.isVisible then
+                count = count + 1
+                local dot = marker.controls.control
+                local rightX, rightY, rightZ = dot:Get3DRenderSpaceRight()
+                local upX, upY, upZ = dot:Get3DRenderSpaceUp()
+                Expect(IsSame(rightX, rightY, rightZ, camera:Get3DRenderSpaceRight()), true, "The right of a dot is the camera's")
+                Expect(IsSame(upX, upY, upZ, camera:Get3DRenderSpaceUp()), true, "The up of a dot is the camera's")
+            end
+        end
+    end
+    Expect(count > 0, true, "A dot is visible")
+end
+
 -- Makes one marker of each look where the player stands, changes everything once, and takes them away again. No frame passes
 -- meanwhile, so the test draws them itself.
 local function TestWorldMarkers()
@@ -151,6 +173,7 @@ local function TestWorldMarkers()
             marker.SetPriority(true)
             internal.Draw()
         end
+        ExpectDotsToFaceCamera()
         Expect(internal.IsActive(), true, "Active with markers")
         set.ChangeOptions({ growth = 100, textSize = 200 })
         internal.Draw()

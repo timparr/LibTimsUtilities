@@ -69,6 +69,8 @@ local marker = set.AddMarker({
 })
 ```
 
+- `Looks.Place` is a diamond, which can have text. `Looks.Dot` is a small dot, for
+  when there are hundreds of them. It can't have text, and it doesn't grow.
 - All options of a set are needed; `WorldMarkers.lua` says what each one does.
   `set.ChangeOptions(changes)` changes some of them, and `set.Show()`,
   `set.Hide()` and `set.Remove()` are for the whole set.
